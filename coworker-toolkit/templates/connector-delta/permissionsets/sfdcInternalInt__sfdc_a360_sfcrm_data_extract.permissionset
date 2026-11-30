@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Delta for the Data Cloud Salesforce Connector permission set. Object and field entries are ADDITIVE:
+  list only what you add (or explicitly revoke). Do NOT add a userPermissions block unless you list
+  every system permission the org has today: system permissions are REPLACED by a deploy.
+  Remove these comments and the examples you do not need before deploying.
+-->
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <hasActivationRequired>true</hasActivationRequired>
+    <label>Data Cloud Salesforce Connector</label>
+    <license>Cloud Integration User</license>
+
+    <!-- A. Scoped grant (recommended for governed orgs): object Read + View All Records,
+            viewAllFields false, then one fieldPermissions entry per approved field. -->
+    <objectPermissions>
+        <allowCreate>false</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>false</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>Opportunity</object>
+        <viewAllFields>false</viewAllFields>
+        <viewAllRecords>true</viewAllRecords>
+    </objectPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Opportunity.Territory2Id</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <!-- Grant compound parents (Account.BillingAddress, Contact.Name), never their sub-fields. -->
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.BillingAddress</field>
+        <readable>true</readable>
+    </fieldPermissions>
+
+    <!-- B. Whole object, including fields created later. -->
+    <objectPermissions>
+        <allowCreate>false</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>false</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>Territory__c</object>
+        <viewAllFields>true</viewAllFields>
+        <viewAllRecords>true</viewAllRecords>
+    </objectPermissions>
+
+    <!-- C. Revoke: omission removes nothing, so deploy an explicit false. -->
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.Sensitive_Field__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+</PermissionSet>

@@ -1,0 +1,10 @@
+{
+  "_comment": "POST /services/data/v66.0/ssot/calculated-insights. Remove keys starting with _. Do not send dimensions or measures; they are derived from the SELECT aliases. HTML-unescape the expression if it was copied from a GET. With NotScheduled, omit publishScheduleStartDateTime and publishScheduleEndDate. The label key is displayName (label is refused, 2026-11-08). For queryDialect DCSQL post at v67.0 or later.",
+  "apiName": "Account_Engagement_Score__cio",
+  "displayName": "Account Engagement Score",
+  "description": "Engagement events in the last 30 days per unified individual",
+  "definitionType": "CALCULATED_METRIC",
+  "dataSpaceName": "default",
+  "publishScheduleInterval": "NotScheduled",
+  "expression": "SELECT Unified<Individual_Ruleset>__dlm.ssot__Id__c AS UnifiedIndividualId__c, SUM(CASE WHEN date_add(Web_Engagement__dlm.Event_Date__c, 30) >= current_date() THEN 1 ELSE 0 END) AS Engagement_Score__c FROM Web_Engagement__dlm JOIN UnifiedLink<Individual_Ruleset>__dlm ON Web_Engagement__dlm.Individual_Id__c = UnifiedLink<Individual_Ruleset>__dlm.SourceRecordId__c JOIN Unified<Individual_Ruleset>__dlm ON UnifiedLink<Individual_Ruleset>__dlm.UnifiedRecordId__c = Unified<Individual_Ruleset>__dlm.ssot__Id__c GROUP BY Unified<Individual_Ruleset>__dlm.ssot__Id__c"
+}

@@ -1,0 +1,34 @@
+{
+  "_comment": "POST /services/data/v66.0/ssot/data-streams?dataspace=default for a zero-copy (Direct_Access) Snowflake stream with a composite primary key. Proven 2026-11-13 in a pharma sandbox: four isPrimaryKey columns, ACTIVE within a minute, row count and distinct-key count equal (1230/1230). Mark every key column isPrimaryKey: true; the platform adds one KQ_<field>__c per key column. Send NO custom formula mappings: on Direct_Access the POST accepts them, but the stream then stays in PROCESSING with no ExternalRecordIdentifier, its DLO answers 'the view definition is invalid' and DELETE answers 412 until the platform releases it. Use lower-case database/schema/object (they read back that way); the connection browse endpoints take upper-case DATABASE/SCHEMA instead. Every column needs a sourceFieldLabel -> targetFieldName mapping. Take sourceFields types from POST /ssot/connections/{id}/objects/{object}/fields (field 'type'). Read back until DataStream.DataStreamStatus is ACTIVE and ExternalRecordIdentifier is set, then run a COUNT query. Remove keys starting with _.",
+  "name": "<STREAM_NAME>",
+  "label": "<Stream Label>",
+  "datastreamType": "EXTERNAL",
+  "dataAccessMode": "Direct_Access",
+  "connectorInfo": {
+    "connectorType": "DataConnector",
+    "connectorDetails": { "name": "<SNOWFLAKE_CONNECTION_NAME>" }
+  },
+  "dataLakeObjectInfo": {
+    "dataspaceInfo": [{ "name": "default" }],
+    "category": "Other",
+    "label": "<Stream Label>",
+    "name": "<STREAM_NAME>__dll",
+    "dataLakeFieldInputRepresentations": [
+      { "name": "<key_col_1>", "label": "<KEY_COL_1>", "dataType": "Text", "isPrimaryKey": true },
+      { "name": "<key_col_2>", "label": "<KEY_COL_2>", "dataType": "Text", "isPrimaryKey": true },
+      { "name": "<other_col>", "label": "<OTHER_COL>", "dataType": "Number", "isPrimaryKey": false }
+    ]
+  },
+  "sourceFields": [
+    { "name": "<KEY_COL_1>", "dataType": "Text" },
+    { "name": "<KEY_COL_2>", "dataType": "Text" },
+    { "name": "<OTHER_COL>", "dataType": "Number" }
+  ],
+  "mappings": [
+    { "sourceFieldLabel": "<KEY_COL_1>", "targetFieldName": "<key_col_1>" },
+    { "sourceFieldLabel": "<KEY_COL_2>", "targetFieldName": "<key_col_2>" },
+    { "sourceFieldLabel": "<OTHER_COL>", "targetFieldName": "<other_col>" }
+  ],
+  "refreshConfig": { "refreshMode": "TOTAL_REPLACE" },
+  "advancedAttributes": { "database": "<DATABASE>", "schema": "<SCHEMA>", "object": "<TABLE_OR_VIEW>" }
+}

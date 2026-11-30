@@ -1,0 +1,42 @@
+{
+  "org": "<sandbox alias>",
+  "host_guard": "<my-domain>--<sandbox>",
+  "api": "v68.0",
+  "gmail_gateway": "<gmail-gateway-url>",
+  "render": {
+    "email_content_id": "20Y…",
+    "marker": "<text only this email's preview contains>",
+    "subject": "<brand> email rendering test",
+    "to": ["<you>@<company>.com", "<your test mailbox>@outlook.com"],
+    "split_kb": 85,
+    "min_blocks": 20,
+    "max_width": 600,
+    "out_dir": "content/render_check"
+  },
+  "forms": {
+    "<form key>": {
+      "url": "https://<my-domain>--<sandbox>.sandbox.my.site.com/lp/landing-page/<urlName>-<pageContentKey>",
+      "submit_text": "Submit",
+      "email_field": "email",
+      "email_template": "<you>+form{ts}@<company>.com",
+      "out_dir": "content/forms/<form key>/tests",
+      "fields": [
+        {"name": "salutation", "type": "combo", "value": "Mr."},
+        {"name": "last_name", "type": "text", "value": "Form Test"},
+        {"name": "email", "type": "email"},
+        {"name": "company", "type": "text", "value": "TEST company"},
+        {"name": "comments", "type": "textarea", "value": "Test (form_test.py)."},
+        {"name": "privacy", "type": "checkbox", "value": true}
+      ],
+      "checks": [
+        {"label": "Lead", "soql": "SELECT Id, LastName, Company, LeadSource FROM Lead WHERE Email = '{email}'"},
+        {"label": "Campaign member", "soql": "SELECT Status FROM CampaignMember WHERE Email = '{email}' AND CampaignId = '701…'"},
+        {"label": "Task", "soql": "SELECT Subject FROM Task WHERE Who.Email = '{email}' AND CreatedDate >= {since}"}
+      ],
+      "error_mail": "\"<Flow label>\" error"
+    }
+  },
+  "flows": {
+    "<Flow_Api_Name>": {"file": "force-app/main/default/flows/<Flow_Api_Name>.flow-meta.xml"}
+  }
+}

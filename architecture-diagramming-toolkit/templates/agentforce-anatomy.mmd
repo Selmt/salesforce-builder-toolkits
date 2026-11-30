@@ -1,0 +1,23 @@
+---
+title: "<Agent> – agent anatomy (Level 2) | Audience: admins, architects | <YYYY-MM-DD>"
+---
+%% Playbook section 11, view 2. Apex, Flow, prompt templates and MuleSoft are four ways to implement an ACTION, not layers.
+%% Agent Script: subagents play the role of topics. Purple = configured, teal = built, white = platform.
+flowchart TB
+    ch["<b>Channels</b><br/>Lightning panel, mobile, voice, Slack"] -->|"sends request"| ag["<b>Agent + reasoning engine</b><br/>classify, plan, act, evaluate"]
+    ag -->|"routes to"| t1["<b>Subagent / topic A</b><br/>instructions + actions"]
+    ag -->|"routes to"| t2["<b>Subagent / topic B</b><br/>instructions + actions"]
+    subgraph Actions["Each action is implemented as one of"]
+        f[Flow]
+        ap[Apex]
+        pt[Prompt template]
+        ms[MuleSoft API]
+    end
+    t1 -->|"runs"| Actions
+    t2 -->|"runs"| Actions
+    Actions -->|"reads / writes"| data["<b>Salesforce data + Data 360</b><br/>records, grounding"]
+    ag -->|"every LLM call via"| trust["<b>Einstein Trust Layer → LLM</b><br/>masking, toxicity, zero retention"]
+    classDef config fill:#EEEDFE,stroke:#534AB7,color:#3C3489
+    classDef build fill:#E1F5EE,stroke:#0F6E56,color:#085041
+    class ag,t1,t2 config
+    class f,ap,pt,ms build

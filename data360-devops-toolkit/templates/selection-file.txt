@@ -1,0 +1,30 @@
+# d360 deployment selection
+# source: <SOURCE>
+# target: <TARGET>
+# generated: 2026-08-10T18:43:09Z
+# target_fingerprint: <16-hex fingerprint of the target over the kinds below>
+# kinds: ci,datagraph,segment,transform,data_stream
+# scope: drift
+#
+# [x] include this line, [ ] skip it, or delete the line entirely.
+# CREATE is pre-ticked; UPDATE and RECREATE are not -- tick to opt in.
+# Ticking RECREATE reports the drift for a decision; it never deletes. Destructive
+# recreate is reachable only through an explicit flag on the command line.
+# Lines under the fold cannot run here and are shown for context only.
+# A file applied to a target whose fingerprint has changed is refused.
+#
+[x] CREATE    ci:Account_Engagement_Score__cio          create with POST ssot/calculated-insights
+[x] CREATE    segment:Engaged_Account_Contacts_A        create with POST ssot/segments (after ci:Account_Engagement_Score__cio)
+[x] CREATE    data_stream:Web_Engagement_Events          create with POST ssot/data-streams (name will be re-minted)
+[ ] UPDATE    segment:Engaged_Account_Contacts_B        includeCriteria differs; PATCH ssot/segments keeps marketSegmentId
+[ ] UPDATE    transform:Consent_Rollup_Transform        node graph differs; PUT ssot/data-transforms replaces it
+[ ] UPDATE    dlo:CRM_Account_Home                      2 field(s) can be added by PATCH
+[ ] RECREATE  datagraph:Account_Contact_Graph           object tree differs; no PATCH exists; delete + create behind --recreate-drifted
+--- not selectable ---
+MANUAL    connection:Warehouse_Connection            credentials read back masked; create by hand in the target
+MANUAL    key_qualifier:Web_Engagement_Events__dll.Account_Id__c   designation is UI-only (Data Cloud Setup)
+DRIFT     dmo:ssot__Account__dlm                     8 difference(s); standard ssot__ object schema is not portable
+DRIFT     dmo_mapping:ssot__Individual__dlm          3 difference(s); add missing pairs by PATCH .../field-mappings
+BLOCKED   segment:Engaged_Account_Contacts_E         needs dmo:Loyalty_Member__dlm, absent in target and out of scope
+#
+# unchanged (not shown): 11

@@ -1,0 +1,21 @@
+{
+  "apiName": "{{Measure_clc}}",
+  "label": "{{Measure Label (unit)}}",
+  "description": "{{Definition in one sentence; no apostrophes or ampersands}}",
+  "expression": "SUM([{{Object}}].[{{Field}}])",
+  "aggregationType": "UserAgg",
+  "level": "AggregateFunction",
+  "totalAggregationType": "Sum",
+  "dataType": "Number",
+  "decimalPlace": 2,
+  "displayCategory": "Continuous",
+  "semanticDataType": "None",
+  "directionality": "Up",
+  "sentiment": "SentimentTypeUpIsGood",
+  "filters": [],
+  "isVisible": true,
+  "isOverrideBase": false,
+  "overriddenProperties": [],
+  "shouldTreatNullsAsZeros": false,
+  "sortOrder": "None"
+}

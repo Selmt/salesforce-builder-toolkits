@@ -1,0 +1,892 @@
+{
+  "schemas": [
+    {
+      "name": "identity",
+      "label": "Identity",
+      "category": "Profile",
+      "schemaType": "StreamingApp",
+      "fields": [
+        {
+          "dataType": "Text",
+          "isDataRequired": true,
+          "label": "eventId",
+          "name": "eventId",
+          "primaryIndexOrder": 1
+        },
+        {
+          "dataType": "DateTime",
+          "isDataRequired": false,
+          "label": "dateTime",
+          "name": "dateTime",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "eventType",
+          "name": "eventType",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "category",
+          "name": "category",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "deviceId",
+          "name": "deviceId",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sessionId",
+          "name": "sessionId",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Number",
+          "isDataRequired": false,
+          "label": "pageView",
+          "name": "pageView",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourceChannel",
+          "name": "sourceChannel",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourceLocale",
+          "name": "sourceLocale",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourcePageType",
+          "name": "sourcePageType",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourceUrl",
+          "name": "sourceUrl",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourceUrlReferrer",
+          "name": "sourceUrlReferrer",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "isAnonymous",
+          "name": "isAnonymous",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "email",
+          "name": "email",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "firstName",
+          "name": "firstName",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "lastName",
+          "name": "lastName",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "phoneNumber",
+          "name": "phoneNumber",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "addressLine1",
+          "name": "addressLine1",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "addressLine2",
+          "name": "addressLine2",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "city",
+          "name": "city",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "postalCode",
+          "name": "postalCode",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "stateProvince",
+          "name": "stateProvince",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "country",
+          "name": "country",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "profession",
+          "name": "profession",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "primarySpecialty",
+          "name": "primarySpecialty",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "areasOfInterest",
+          "name": "areasOfInterest",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "typesOfContent",
+          "name": "typesOfContent",
+          "primaryIndexOrder": 0
+        }
+      ]
+    },
+    {
+      "name": "partyIdentification",
+      "label": "Party Identification",
+      "category": "Profile",
+      "schemaType": "StreamingApp",
+      "fields": [
+        {
+          "dataType": "Text",
+          "isDataRequired": true,
+          "label": "eventId",
+          "name": "eventId",
+          "primaryIndexOrder": 1
+        },
+        {
+          "dataType": "DateTime",
+          "isDataRequired": false,
+          "label": "dateTime",
+          "name": "dateTime",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "eventType",
+          "name": "eventType",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "category",
+          "name": "category",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "deviceId",
+          "name": "deviceId",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sessionId",
+          "name": "sessionId",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Number",
+          "isDataRequired": false,
+          "label": "pageView",
+          "name": "pageView",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourceChannel",
+          "name": "sourceChannel",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourceLocale",
+          "name": "sourceLocale",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourcePageType",
+          "name": "sourcePageType",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourceUrl",
+          "name": "sourceUrl",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourceUrlReferrer",
+          "name": "sourceUrlReferrer",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "IDName",
+          "name": "IDName",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "IDType",
+          "name": "IDType",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "userId",
+          "name": "userId",
+          "primaryIndexOrder": 0
+        }
+      ]
+    },
+    {
+      "name": "consentLog",
+      "label": "Consent",
+      "category": "Engagement",
+      "schemaType": "StreamingApp",
+      "fields": [
+        {
+          "dataType": "Text",
+          "isDataRequired": true,
+          "label": "eventId",
+          "name": "eventId",
+          "primaryIndexOrder": 1
+        },
+        {
+          "dataType": "DateTime",
+          "isDataRequired": false,
+          "label": "dateTime",
+          "name": "dateTime",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "eventType",
+          "name": "eventType",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "category",
+          "name": "category",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "deviceId",
+          "name": "deviceId",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sessionId",
+          "name": "sessionId",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "provider",
+          "name": "provider",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "purpose",
+          "name": "purpose",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "status",
+          "name": "status",
+          "primaryIndexOrder": 0
+        }
+      ]
+    },
+    {
+      "name": "websiteEngagement",
+      "label": "Website Engagement",
+      "category": "Engagement",
+      "schemaType": "StreamingApp",
+      "fields": [
+        {
+          "dataType": "Text",
+          "isDataRequired": true,
+          "label": "eventId",
+          "name": "eventId",
+          "primaryIndexOrder": 1
+        },
+        {
+          "dataType": "DateTime",
+          "isDataRequired": false,
+          "label": "dateTime",
+          "name": "dateTime",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "eventType",
+          "name": "eventType",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "category",
+          "name": "category",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "deviceId",
+          "name": "deviceId",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sessionId",
+          "name": "sessionId",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Number",
+          "isDataRequired": false,
+          "label": "pageView",
+          "name": "pageView",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourceChannel",
+          "name": "sourceChannel",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourceLocale",
+          "name": "sourceLocale",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourcePageType",
+          "name": "sourcePageType",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourceUrl",
+          "name": "sourceUrl",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourceUrlReferrer",
+          "name": "sourceUrlReferrer",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "personalizationId",
+          "name": "personalizationId",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "personalizationContentId",
+          "name": "personalizationContentId",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "interactionName",
+          "name": "interactionName",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "pageName",
+          "name": "pageName",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "pageType",
+          "name": "pageType",
+          "primaryIndexOrder": 0
+        }
+      ]
+    },
+    {
+      "name": "categoryEngagement",
+      "label": "Category Engagement",
+      "category": "Engagement",
+      "schemaType": "StreamingApp",
+      "fields": [
+        {
+          "dataType": "Text",
+          "isDataRequired": true,
+          "label": "eventId",
+          "name": "eventId",
+          "primaryIndexOrder": 1
+        },
+        {
+          "dataType": "DateTime",
+          "isDataRequired": false,
+          "label": "dateTime",
+          "name": "dateTime",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "eventType",
+          "name": "eventType",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "category",
+          "name": "category",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "deviceId",
+          "name": "deviceId",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sessionId",
+          "name": "sessionId",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Number",
+          "isDataRequired": false,
+          "label": "pageView",
+          "name": "pageView",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourceChannel",
+          "name": "sourceChannel",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourceLocale",
+          "name": "sourceLocale",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourcePageType",
+          "name": "sourcePageType",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourceUrl",
+          "name": "sourceUrl",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourceUrlReferrer",
+          "name": "sourceUrlReferrer",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "personalizationId",
+          "name": "personalizationId",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "personalizationContentId",
+          "name": "personalizationContentId",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "interactionName",
+          "name": "interactionName",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "pageName",
+          "name": "pageName",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "pageType",
+          "name": "pageType",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "categoryId",
+          "name": "categoryId",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "categoryName",
+          "name": "categoryName",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "brandName",
+          "name": "brandName",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "businessArea",
+          "name": "businessArea",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "businessCategory",
+          "name": "businessCategory",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "businessSegment",
+          "name": "businessSegment",
+          "primaryIndexOrder": 0
+        }
+      ]
+    },
+    {
+      "name": "contentEngagement",
+      "label": "Content Engagement",
+      "category": "Engagement",
+      "schemaType": "StreamingApp",
+      "fields": [
+        {
+          "dataType": "Text",
+          "isDataRequired": true,
+          "label": "eventId",
+          "name": "eventId",
+          "primaryIndexOrder": 1
+        },
+        {
+          "dataType": "DateTime",
+          "isDataRequired": false,
+          "label": "dateTime",
+          "name": "dateTime",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "eventType",
+          "name": "eventType",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "category",
+          "name": "category",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "deviceId",
+          "name": "deviceId",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sessionId",
+          "name": "sessionId",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Number",
+          "isDataRequired": false,
+          "label": "pageView",
+          "name": "pageView",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourceChannel",
+          "name": "sourceChannel",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourceLocale",
+          "name": "sourceLocale",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourcePageType",
+          "name": "sourcePageType",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourceUrl",
+          "name": "sourceUrl",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "sourceUrlReferrer",
+          "name": "sourceUrlReferrer",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "personalizationId",
+          "name": "personalizationId",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "personalizationContentId",
+          "name": "personalizationContentId",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "interactionName",
+          "name": "interactionName",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "contentId",
+          "name": "contentId",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "contentName",
+          "name": "contentName",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "contentType",
+          "name": "contentType",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "contentFormat",
+          "name": "contentFormat",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "contentCategory",
+          "name": "contentCategory",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "contentDescription",
+          "name": "contentDescription",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "contentVideoUrl",
+          "name": "contentVideoUrl",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "contentDocumentUrl",
+          "name": "contentDocumentUrl",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "contentAudioUrl",
+          "name": "contentAudioUrl",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "contentImageUrl",
+          "name": "contentImageUrl",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "brandName",
+          "name": "brandName",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "businessArea",
+          "name": "businessArea",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "businessCategory",
+          "name": "businessCategory",
+          "primaryIndexOrder": 0
+        },
+        {
+          "dataType": "Text",
+          "isDataRequired": false,
+          "label": "businessSegment",
+          "name": "businessSegment",
+          "primaryIndexOrder": 0
+        }
+      ]
+    }
+  ]
+}

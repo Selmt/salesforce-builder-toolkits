@@ -1,0 +1,15 @@
+{
+  "apiName": "{{Dimension_clc}}",
+  "label": "{{Dimension Label}}",
+  "description": "{{Buckets and thresholds}}",
+  "expression": "IF ISNULL([{{Object}}].[{{Field}}]) OR [{{Object}}].[{{Field}}] = '' THEN 'Unknown' ELSE [{{Object}}].[{{Field}}] END",
+  "dataType": "Text",
+  "displayCategory": "Discrete",
+  "level": "Row",
+  "semanticDataType": "None",
+  "filters": [],
+  "isVisible": true,
+  "isOverrideBase": false,
+  "overriddenProperties": [],
+  "sortOrder": "None"
+}

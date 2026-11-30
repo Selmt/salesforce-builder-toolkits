@@ -1,0 +1,10 @@
+{
+  "apiName": "{{Measure_Api_Name}}",
+  "label": "{{Measure Label (unit)}}",
+  "dataObjectFieldName": "{{SourceAmount__c}}",
+  "dataType": "Number",
+  "aggregationType": "Sum",
+  "decimalPlace": 2,
+  "displayCategory": "Continuous",
+  "description": "{{Unit, currency, sign convention}}"
+}

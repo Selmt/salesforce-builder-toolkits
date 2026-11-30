@@ -1,0 +1,182 @@
+{
+ "FullName": "Signup_Form_Merge_Test_Submission-3",
+ "Metadata": {
+  "actionCalls": [],
+  "apexPluginCalls": [],
+  "apiVersion": 68,
+  "areMetricsLoggedToDataCloud": true,
+  "assignments": [],
+  "choices": [],
+  "collectionProcessors": [],
+  "constants": [],
+  "customErrors": [],
+  "customProperties": [],
+  "decisions": [],
+  "description": "Test only. Saves each sign-up merge-test form submission as a Task owned by Test, with every form answer and the submitter key.",
+  "dynamicChoiceSets": [],
+  "environments": [
+   "Default"
+  ],
+  "exitRules": [],
+  "experiments": [],
+  "formulas": [],
+  "interviewLabel": "Signup Form Merge Test Submission {!$Flow.CurrentDateTime}",
+  "isAdditionalPermissionRequiredToRun": null,
+  "isOverridable": null,
+  "isTemplate": null,
+  "label": "Signup Form Merge Test Submission",
+  "loops": [],
+  "migratedFromWorkflowRuleName": null,
+  "orchestratedStages": [],
+  "overriddenFlow": null,
+  "processMetadataValues": [
+   {
+    "name": "BuilderType",
+    "value": {
+     "apexValue": null,
+     "booleanValue": null,
+     "complexValue": null,
+     "complexValueType": null,
+     "dateTimeValue": null,
+     "dateValue": null,
+     "elementReference": null,
+     "formulaDataType": null,
+     "formulaExpression": null,
+     "numberValue": null,
+     "setupReference": null,
+     "setupReferenceType": null,
+     "sobjectValue": null,
+     "stringValue": "LightningFlowBuilder",
+     "timeValue": null,
+     "transform": null,
+     "transformValueReference": null
+    }
+   },
+   {
+    "name": "CanvasMode",
+    "value": {
+     "apexValue": null,
+     "booleanValue": null,
+     "complexValue": null,
+     "complexValueType": null,
+     "dateTimeValue": null,
+     "dateValue": null,
+     "elementReference": null,
+     "formulaDataType": null,
+     "formulaExpression": null,
+     "numberValue": null,
+     "setupReference": null,
+     "setupReferenceType": null,
+     "sobjectValue": null,
+     "stringValue": "AUTO_LAYOUT_CANVAS",
+     "timeValue": null,
+     "transform": null,
+     "transformValueReference": null
+    }
+   }
+  ],
+  "processType": "AutoLaunchedFlow",
+  "recordCreates": [
+   {
+    "name": "Save_Submission_As_Task",
+    "label": "Save Submission As Task",
+    "locationX": 176,
+    "locationY": 158,
+    "object": "Task",
+    "storeOutputAutomatically": true,
+    "inputAssignments": [
+     {
+      "field": "Subject",
+      "value": {
+       "stringValue": "Signup Form Merge Test submission"
+      }
+     },
+     {
+      "field": "Description",
+      "value": {
+       "elementReference": "ttSubmission"
+      }
+     },
+     {
+      "field": "OwnerId",
+      "value": {
+       "stringValue": "{OWNER_USER_ID}"
+      }
+     },
+     {
+      "field": "Status",
+      "value": {
+       "stringValue": "Open"
+      }
+     },
+     {
+      "field": "Priority",
+      "value": {
+       "stringValue": "Medium"
+      }
+     }
+    ]
+   }
+  ],
+  "recordDeletes": [],
+  "recordLookups": [],
+  "recordRollbacks": [],
+  "recordUpdates": [],
+  "runInMode": null,
+  "screens": [],
+  "sourceTemplate": null,
+  "start": {
+   "activation": null,
+   "capabilityTypes": [],
+   "connector": {
+    "targetReference": "Save_Submission_As_Task"
+   },
+   "dataGraph": null,
+   "dataTypeMappings": [],
+   "description": null,
+   "doesRequireRecordChangedToMeetCriteria": null,
+   "elementSubtype": null,
+   "entryType": null,
+   "eventName": null,
+   "eventType": null,
+   "filterFormula": null,
+   "filterLogic": null,
+   "filters": [],
+   "flowRunAsUser": null,
+   "form": "marketing--{CMS_SPACE_API_NAME}.sfdc_cms__form--{FORM_CONTENT_KEY}",
+   "inputs": [],
+   "label": null,
+   "locationX": 0,
+   "locationY": 0,
+   "name": null,
+   "object": null,
+   "objectContainer": null,
+   "processMetadataValues": [],
+   "publishSegment": null,
+   "recordTriggerType": null,
+   "schedule": null,
+   "scheduledPaths": [],
+   "segment": null,
+   "triggerType": "FormSubmissionEvent",
+   "triggeringDataGraph": null,
+   "triggeringDataModelObjectPath": null
+  },
+  "startElementReference": null,
+  "status": "Active",
+  "steps": [],
+  "subflows": [],
+  "textTemplates": [
+   {
+    "name": "ttSubmission",
+    "isViewedAsPlainText": true,
+    "text": "Mobile_Phone: {!$Form.Mobile_Phone}\nQuestion_1_Answer: {!$Form.Question_1_Answer}\nQuantity: {!$Form.Quantity}\nPO_Required_Flag: {!$Form.PO_Required_Flag}\nAgree_Submit: {!$Form.Agree_Submit}\nSubmitted: {!$Flow.CurrentDateTime}"
+   }
+  ],
+  "timeZoneSidKey": null,
+  "transforms": [],
+  "triggerOrder": null,
+  "urls": null,
+  "variables": [],
+  "dataSpace": "default"
+ }
+}

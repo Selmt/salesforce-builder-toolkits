@@ -1,0 +1,659 @@
+{
+  "label": "<INDEX_LABEL>",
+  "developerName": "<INDEX_NAME>",
+  "description": "Hybrid index of web content (Sitemap/Crawler UDMO) with image captioning (GPT-4o) + OCR on png/jpg/jpeg; page chunks prefixed with Title and URL; Type__c and ParentId__c as filter fields so a custom SQL retriever can return the parent page for image chunks.",
+  "sourceDmoDeveloperName": "<UDMO>__dlm",
+  "chunkDmoName": "<INDEX_LABEL> chunk",
+  "chunkDmoDeveloperName": "<INDEX_NAME>_chunk",
+  "vectorDmoName": "<INDEX_LABEL> index",
+  "vectorDmoDeveloperName": "<INDEX_NAME>_index",
+  "transcribeDmoName": "<INDEX_LABEL> transcribe",
+  "transcribeDmoDeveloperName": "<INDEX_NAME>_transcribe",
+  "searchType": "HYBRID",
+  "processingType": "NEAR_REALTIME",
+  "parsingConfigurations": [],
+  "preProcessingConfigurations": [],
+  "postProcessingConfigurations": [],
+  "transformConfigurations": [
+    {
+      "fileLevelConfiguration": [
+        {
+          "config": {
+            "id": "whisper_large_v3",
+            "userValues": [
+              {
+                "id": "include_timestamp",
+                "value": "true"
+              },
+              {
+                "id": "speaker_diarization",
+                "value": "false"
+              }
+            ]
+          },
+          "fileExtensions": [
+            "mp3",
+            "wav",
+            "flac",
+            "mpga",
+            "m4a",
+            "ogg"
+          ]
+        },
+        {
+          "config": {
+            "id": "whisper_large_v3",
+            "userValues": [
+              {
+                "id": "include_timestamp",
+                "value": "true"
+              },
+              {
+                "id": "speaker_diarization",
+                "value": "false"
+              }
+            ]
+          },
+          "fileExtensions": [
+            "mp4",
+            "mpeg",
+            "webm"
+          ]
+        }
+      ],
+      "transformType": "TRANSCRIBE"
+    },
+    {
+      "fileLevelConfiguration": [
+        {
+          "config": {
+            "id": "gpt-4o",
+            "userValues": [
+              {
+                "id": "image_captioning",
+                "value": "true"
+              }
+            ]
+          },
+          "fileExtensions": [
+            "png",
+            "jpg",
+            "jpeg"
+          ]
+        },
+        {
+          "config": {
+            "id": "tesseract",
+            "userValues": [
+              {
+                "id": "image_ocr",
+                "value": "true"
+              }
+            ]
+          },
+          "fileExtensions": [
+            "png",
+            "jpg",
+            "jpeg"
+          ]
+        },
+        {
+          "config": {
+            "id": "clip-vit-b-32",
+            "userValues": [
+              {
+                "id": "image_embedding",
+                "value": "false"
+              }
+            ]
+          },
+          "fileExtensions": [
+            "png",
+            "jpg",
+            "jpeg"
+          ]
+        }
+      ],
+      "transformType": "IMAGE"
+    }
+  ],
+  "chunkingConfiguration": {
+    "fieldLevelConfigurations": [],
+    "fileLevelConfiguration": {
+      "perFileExtensions": [
+        {
+          "fileExtension": "html",
+          "config": {
+            "id": "passage_extraction",
+            "userValues": [
+              {
+                "id": "strip_html",
+                "value": "true"
+              },
+              {
+                "id": "max_tokens",
+                "value": "512"
+              }
+            ]
+          },
+          "decorators": [
+            {
+              "decoratorId": "prepend",
+              "dmoDeveloperName": "<UDMO>__dlm",
+              "dmoFieldDeveloperName": "Title__c"
+            },
+            {
+              "decoratorId": "prepend",
+              "dmoDeveloperName": "<UDMO>__dlm",
+              "dmoFieldDeveloperName": "URL__c"
+            }
+          ]
+        },
+        {
+          "fileExtension": "txt",
+          "config": {
+            "id": "section_aware_chunking",
+            "userValues": [
+              {
+                "id": "max_tokens",
+                "value": "512"
+              },
+              {
+                "id": "overlap_tokens",
+                "value": "0"
+              }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "aspx",
+          "config": {
+            "id": "passage_extraction",
+            "userValues": [
+              {
+                "id": "strip_html",
+                "value": "true"
+              },
+              {
+                "id": "max_tokens",
+                "value": "512"
+              }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "log",
+          "config": {
+            "id": "passage_extraction",
+            "userValues": [
+              {
+                "id": "strip_html",
+                "value": "true"
+              },
+              {
+                "id": "max_tokens",
+                "value": "512"
+              }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "rtf",
+          "config": {
+            "id": "section_aware_chunking",
+            "userValues": [
+              {
+                "id": "max_tokens",
+                "value": "512"
+              },
+              {
+                "id": "overlap_tokens",
+                "value": "0"
+              }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "pptx",
+          "config": {
+            "id": "section_aware_chunking",
+            "userValues": [
+              {
+                "id": "max_tokens",
+                "value": "512"
+              },
+              {
+                "id": "overlap_tokens",
+                "value": "0"
+              }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "xlsx",
+          "config": {
+            "id": "section_aware_chunking",
+            "userValues": [
+              {
+                "id": "max_tokens",
+                "value": "512"
+              },
+              {
+                "id": "overlap_tokens",
+                "value": "0"
+              }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "csv",
+          "config": {
+            "id": "section_aware_chunking",
+            "userValues": [
+              {
+                "id": "max_tokens",
+                "value": "512"
+              },
+              {
+                "id": "overlap_tokens",
+                "value": "0"
+              }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "eml",
+          "config": {
+            "id": "section_aware_chunking",
+            "userValues": [
+              {
+                "id": "max_tokens",
+                "value": "512"
+              },
+              {
+                "id": "overlap_tokens",
+                "value": "0"
+              }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "msg",
+          "config": {
+            "id": "section_aware_chunking",
+            "userValues": [
+              {
+                "id": "max_tokens",
+                "value": "512"
+              },
+              {
+                "id": "overlap_tokens",
+                "value": "0"
+              }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "xml",
+          "config": {
+            "id": "section_aware_chunking",
+            "userValues": [
+              {
+                "id": "max_tokens",
+                "value": "512"
+              },
+              {
+                "id": "overlap_tokens",
+                "value": "0"
+              }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "md",
+          "config": {
+            "id": "section_aware_chunking",
+            "userValues": [
+              {
+                "id": "max_tokens",
+                "value": "512"
+              },
+              {
+                "id": "overlap_tokens",
+                "value": "0"
+              }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "mp3",
+          "config": {
+            "id": "conversation_based",
+            "userValues": [
+              {
+                "id": "max_tokens",
+                "value": "512"
+              },
+              {
+                "id": "overlap_turns",
+                "value": "0"
+              },
+              {
+                "id": "max_turns",
+                "value": "6"
+              }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "wav",
+          "config": {
+            "id": "conversation_based",
+            "userValues": [
+              {
+                "id": "max_tokens",
+                "value": "512"
+              },
+              {
+                "id": "overlap_turns",
+                "value": "0"
+              },
+              {
+                "id": "max_turns",
+                "value": "6"
+              }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "flac",
+          "config": {
+            "id": "conversation_based",
+            "userValues": [
+              {
+                "id": "max_tokens",
+                "value": "512"
+              },
+              {
+                "id": "overlap_turns",
+                "value": "0"
+              },
+              {
+                "id": "max_turns",
+                "value": "6"
+              }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "mpga",
+          "config": {
+            "id": "conversation_based",
+            "userValues": [
+              {
+                "id": "max_tokens",
+                "value": "512"
+              },
+              {
+                "id": "overlap_turns",
+                "value": "0"
+              },
+              {
+                "id": "max_turns",
+                "value": "6"
+              }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "m4a",
+          "config": {
+            "id": "conversation_based",
+            "userValues": [
+              {
+                "id": "max_tokens",
+                "value": "512"
+              },
+              {
+                "id": "overlap_turns",
+                "value": "0"
+              },
+              {
+                "id": "max_turns",
+                "value": "6"
+              }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "ogg",
+          "config": {
+            "id": "conversation_based",
+            "userValues": [
+              {
+                "id": "max_tokens",
+                "value": "512"
+              },
+              {
+                "id": "overlap_turns",
+                "value": "0"
+              },
+              {
+                "id": "max_turns",
+                "value": "6"
+              }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "mp4",
+          "config": {
+            "id": "conversation_based",
+            "userValues": [
+              {
+                "id": "max_tokens",
+                "value": "512"
+              },
+              {
+                "id": "overlap_turns",
+                "value": "0"
+              },
+              {
+                "id": "max_turns",
+                "value": "6"
+              }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "mpeg",
+          "config": {
+            "id": "conversation_based",
+            "userValues": [
+              {
+                "id": "max_tokens",
+                "value": "512"
+              },
+              {
+                "id": "overlap_turns",
+                "value": "0"
+              },
+              {
+                "id": "max_turns",
+                "value": "6"
+              }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "webm",
+          "config": {
+            "id": "conversation_based",
+            "userValues": [
+              {
+                "id": "max_tokens",
+                "value": "512"
+              },
+              {
+                "id": "overlap_turns",
+                "value": "0"
+              },
+              {
+                "id": "max_turns",
+                "value": "6"
+              }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "pdf",
+          "config": {
+            "id": "section_aware_chunking",
+            "userValues": [
+              {
+                "id": "max_tokens",
+                "value": "512"
+              },
+              {
+                "id": "overlap_tokens",
+                "value": "0"
+              }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "docx",
+          "config": {
+            "id": "section_aware_chunking",
+            "userValues": [
+              {
+                "id": "max_tokens",
+                "value": "512"
+              },
+              {
+                "id": "overlap_tokens",
+                "value": "0"
+              }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "png",
+          "config": {
+            "id": "passage_extraction",
+            "userValues": [
+              {
+                "id": "strip_html",
+                "value": "true"
+              },
+              {
+                "id": "max_tokens",
+                "value": "512"
+              }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "jpg",
+          "config": {
+            "id": "passage_extraction",
+            "userValues": [
+              {
+                "id": "strip_html",
+                "value": "true"
+              },
+              {
+                "id": "max_tokens",
+                "value": "512"
+              }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "jpeg",
+          "config": {
+            "id": "passage_extraction",
+            "userValues": [
+              {
+                "id": "strip_html",
+                "value": "true"
+              },
+              {
+                "id": "max_tokens",
+                "value": "512"
+              }
+            ]
+          },
+          "decorators": []
+        }
+      ]
+    }
+  },
+  "vectorEmbedding": {
+    "vectorEmbeddingRelatedFields": [
+      {
+        "relatedDmoDeveloperName": "<UDMO>__dlm",
+        "relatedDmoFieldDeveloperName": "Type__c",
+        "relationships": []
+      },
+      {
+        "relatedDmoDeveloperName": "<UDMO>__dlm",
+        "relatedDmoFieldDeveloperName": "ParentId__c",
+        "relationships": []
+      }
+    ]
+  },
+  "vectorEmbeddingConfiguration": {
+    "embeddingModel": {
+      "id": "multilingual-e5-large",
+      "userValues": [
+        {
+          "id": "dimension",
+          "value": "1024"
+        },
+        {
+          "id": "max_token_limit",
+          "value": "512"
+        }
+      ]
+    },
+    "index": {
+      "id": "HNSW",
+      "userValues": [
+        {
+          "id": "hnswEfConstruction",
+          "value": "2000"
+        },
+        {
+          "id": "M",
+          "value": "64"
+        }
+      ]
+    },
+    "similarityMetric": "COSINE"
+  }
+}

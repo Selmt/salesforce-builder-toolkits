@@ -1,0 +1,13 @@
+{
+  "_comment": "Phase 2 kit instantiate: POST /services/data/v66.0/ssot/datakit/<KIT_NAME>?asyncMode=true (SINGULAR datakit; the plural path answers 'local data kit and cannot be deployed'). Poll GET /ssot/datakit-deployment-job/<jobId>. connectorType: MORECONNECTORS + bundleConfig.connectionName for ingest Databricks and UploadedFiles; INGESTAPI + bundleConfig.connectorName for Ingestion API; EXTERNAL is for zero-copy only. componentIds [] in the response is normal. Verify by GET /ssot/data-streams/<expected-name> for each stream. Remove keys starting with _.",
+  "components": [
+    {
+      "type": "DataStreamBundle",
+      "config": {
+        "connectorType": "MORECONNECTORS",
+        "bundleName": "<BUNDLE_DEVELOPER_NAME>",
+        "bundleConfig": { "connectionName": "<CONNECTION_NAME_IN_TARGET>" }
+      }
+    }
+  ]
+}

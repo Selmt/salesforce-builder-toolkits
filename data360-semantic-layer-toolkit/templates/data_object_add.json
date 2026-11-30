@@ -1,0 +1,9 @@
+{
+  "apiName": "{{Object_Api_Name}}",
+  "label": "{{Object Label}}",
+  "dataObjectName": "{{Source_Object__dlm}}",
+  "dataObjectType": "Dmo",
+  "tableType": "Standard",
+  "shouldIncludeAllFields": false,
+  "description": "{{What one row is, and how this object joins to the rest}}"
+}

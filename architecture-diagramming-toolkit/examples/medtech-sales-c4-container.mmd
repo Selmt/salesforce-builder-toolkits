@@ -1,0 +1,61 @@
+---
+title: "Enterprise Sales Assistant – C4 container view (Level 2) | Scope: agents and data, sandbox | Audience: Enterprise IT and architects | 2026-10-20"
+---
+%% Follows Toolkits/architecture-diagramming-toolkit/PLAYBOOK.md (C4 / Salesforce Diagrams).
+%% Solid = structured data or call. Dotted = unstructured data (text, chunks, vectors). Grey = external or planned.
+flowchart LR
+    rep(["<b>Sales rep / KAM / manager</b><br/>[Person]<br/>Plans visits, checks sales, logs calls"])
+
+    subgraph AG["Agentforce agents [Software system: Salesforce]"]
+        direction TB
+        cowork["<b>Agentforce Coworker</b><br/>[Container: employee agent]<br/>General assistant, searches data"]
+        ssa["<b>Enterprise Sales Assistant</b><br/>[Container: Agent Script + Apex]<br/>Plans, briefs, analyses, logs visits"]
+        dqa["<b>Data Q&A agent</b><br/>[Container: standard agent]<br/>Fallback that writes its own SQL"]
+    end
+
+    subgraph SF["Salesforce CRM [Software system]"]
+        direction TB
+        crm[("<b>CRM records</b><br/>[Container: Salesforce objects]<br/>Accounts, opportunities, visits, cases")]
+        crma["<b>CRM Analytics</b><br/>[Container: datasets, recipes]<br/>Sales datasets and dashboards"]
+    end
+
+    subgraph DC["Data 360 [Software system]"]
+        direction TB
+        dmo[("<b>Sales and customer data</b><br/>[Container: data model objects]<br/>5.6M sales lines, CRM copies, row access per user")]
+        idx[("<b>Search index</b><br/>[Container: hybrid search index]<br/>Text chunks and vectors")]
+    end
+
+    sap["<b>SAP ERP</b><br/>[External system]<br/>Orders and invoices"]
+
+    rep -->|"asks [chat, voice]"| cowork
+    rep -->|"asks, dictates notes [chat, voice]"| ssa
+    cowork -->|"hands off to (planned)"| ssa
+    ssa -->|"reads and writes [SOQL/DML]"| crm
+    ssa -->|"queries sales [Data 360 SQL]"| dmo
+    ssa -->|"passes other questions to"| dqa
+    dqa -->|"queries [generated SQL]"| dmo
+    crm -->|"syncs to [CRM connector]"| dmo
+    sap -->|"loads sales into [batch]"| crma
+    crma -->|"sends sales lines to [recipe / Ingestion API]"| dmo
+    dmo -.->|"text indexed into"| idx
+    cowork -.->|"searches [semantic + keyword]"| idx
+
+    subgraph LEG["Legend"]
+        direction TB
+        lp(["Person"]):::person
+        la["Agent (container)"]:::agent
+        ld[("Data store (container)")]:::store
+        lx["External system or planned"]:::ext
+        ls["solid arrow = structured data / call"]:::note
+        lu["dotted arrow = unstructured data"]:::note
+    end
+
+    classDef person fill:#08427b,color:#ffffff,stroke:#052e56
+    classDef agent fill:#1168bd,color:#ffffff,stroke:#0b4884
+    classDef store fill:#438dd5,color:#ffffff,stroke:#2e6295
+    classDef ext fill:#999999,color:#ffffff,stroke:#6b6b6b
+    classDef note fill:#ffffff,color:#333333,stroke:#cccccc
+    class rep person
+    class cowork,ssa,dqa agent
+    class crm,crma,dmo,idx store
+    class sap ext

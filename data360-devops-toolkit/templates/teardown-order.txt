@@ -1,0 +1,69 @@
+# d360 teardown order
+# org: <REHEARSAL_ORG_TAG>   host: https://<rehearsal-host>
+# generated: 2026-08-13T10:39:00Z
+# plan_fingerprint: <16-hex fingerprint of the planned artifacts>
+#
+# Position in this file is what runs; the numbers in headings are decoration.
+# Move a tier: cut its == block. Reorder within a tier: move lines.
+# Spare an artifact: change [x] to [ ] or delete the line. Spare a tier: delete the block.
+# A line the parser cannot read stops the run, naming the line.
+# The org is the truth about what EXISTS; this file is the truth about what MAY BE DELETED.
+# Connect API only: nothing here is removed by a Metadata API deploy or an sObject delete.
+
+== 1. activation -- activations ==
+# source: default order, not measured
+[x] activation:Engaged_Contacts_To_Ads
+
+== 2. segment -- segments ==
+# source: measured -- the org names 12 artifact(s) of this tier among the consumers of
+#   its identity resolution ruleset(s), so this tier must precede the ruleset
+[x] segment:Engaged_Account_Contacts_A
+[x] segment:Engaged_Account_Contacts_B
+
+== 3. datagraph -- data graphs ==
+# source: measured (DataGraph consumers)
+[x] datagraph:Account_Contact_Graph
+
+== 4. ci -- calculated insights (leaf first, ~8 s apart) ==
+[x] ci:Account_Engagement_Score__cio
+
+== 5. identity_resolution -- rulesets (Unified* DMOs cascade) ==
+[x] identity_resolution:Individual_Ruleset
+
+== 6. segment_membership_wait -- wait for membership DMOs to drain ==
+# DISCOVERED at run time by category == Segment_Membership_Category
+
+== 7. segment_membership_left -- delete membership DMOs still standing ==
+# DISCOVERED at run time
+
+== 8. dmo_relationship -- relationships created by the deployment ==
+[x] dmo_relationship:Web_Engagement_Account_Rel
+
+== 9. dmo_mapping -- mappings that are NOT the last one on their DMO ==
+[x] dmo_mapping:Web_Engagement_Events_1A2B3C4D__dll->ssot__Individual__dlm
+
+== 10. dmo -- DMOs (custom, and any DMO holding the LAST mapping to a DLO being removed) ==
+# source: default order, NOT MEASURABLE (dependency endpoint has no DataModelObject service)
+# Standard ssot__ DMOs appear here only when this teardown owns their last mapping and
+# no other consumer (other sources, semantic models, flows) uses them. Check before ticking.
+[x] dmo:Web_Engagement__dlm
+[ ] dmo:ssot__Account__dlm
+
+== 11. transform -- data transforms (after mappings and DMOs) ==
+# source: default order, NOT MEASURABLE (DataTransform answers 200-and-empty for any input)
+[x] transform:Consent_Rollup_Transform
+
+== 12. dlo_transform_output -- transform output DLOs ==
+[x] dlo:Consent_Rollup__dll
+
+== 13. data_stream -- streams (?shouldDeleteDataLakeObject=true) ==
+[x] data_stream:Web_Engagement_Events_1A2B3C4D
+
+== 14. dlo_orphaned -- landing objects stranded by a stream delete ==
+# DISCOVERED each pass; identified by producing stream, never by name
+
+== 15. data_kit -- kits (manifest backed up first) ==
+[x] data_kit:<KIT_NAME>
+
+== 16. connection -- connections (DELETE by id, after their streams have gone) ==
+[ ] connection:Web_Events_Ingestion_Connection

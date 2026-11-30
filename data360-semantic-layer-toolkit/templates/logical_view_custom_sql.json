@@ -1,0 +1,50 @@
+{
+  "_comment": "POST /services/data/v66.0/ssot/semantic/models/<MODEL>/logical-views. Custom-SQL logical view, proven over REST on a production org (2026-11-03) and copied from the shape of Salesforce's own Agent Analytics views. The inner data object has dataObjectType CustomSQL and an invented dataObjectName; its fields point at the SQL column aliases. Every source table the SQL reads goes into referenceIntegritySemanticDataObjects with customSqlIdentifier, listing the columns the SQL uses. Quote identifiers in the SQL. Relate the view to other objects by its field apiNames (here <KEY_ALIAS>). Remove keys starting with _.",
+  "apiName": "<VIEW_API_NAME>",
+  "label": "<View Label>",
+  "description": "<One line: what one row is.>",
+  "semanticViewTypeEnum": "CustomSQL",
+  "tableType": "Standard",
+  "filters": [],
+  "semanticUnions": [],
+  "semanticRelationships": [],
+  "customSQLV2": "SELECT REGEXP_SUBSTR(\"<TEXT_COLUMN>__c\", '<PATTERN>') AS \"<KEY_ALIAS>\", MIN(\"<DATE_COLUMN>__c\") AS \"<DATE_ALIAS>\" FROM \"<SOURCE_DMO>__dlm\" WHERE \"<FILTER_COLUMN>__c\" = '<VALUE>' GROUP BY REGEXP_SUBSTR(\"<TEXT_COLUMN>__c\", '<PATTERN>')",
+  "referenceIntegritySemanticDataObjects": [
+    {
+      "apiName": "<VIEW_API_NAME>_Source_RI",
+      "label": "<Source Label>",
+      "customSqlIdentifier": "<SOURCE_DMO>__dlm",
+      "dataObjectName": "<SOURCE_DMO>__dlm",
+      "dataObjectType": "Dmo",
+      "filters": [],
+      "shouldIncludeAllFields": false,
+      "tableType": "Standard",
+      "semanticMeasurements": [],
+      "semanticDimensions": [
+        {"apiName": "<TEXT_COLUMN>", "label": "<Text Column>", "customSqlIdentifier": "<TEXT_COLUMN>__c",
+         "dataObjectFieldName": "<TEXT_COLUMN>__c", "dataType": "Text", "displayCategory": "Discrete",
+         "isPrimaryKey": false, "isVisible": true, "semanticDataType": "None", "sortOrder": "None"}
+      ]
+    }
+  ],
+  "semanticDataObjects": [
+    {
+      "apiName": "<INNER_OBJECT_API_NAME>",
+      "label": "<Inner Object Label>",
+      "dataObjectName": "<InventedSQLSDOName>",
+      "dataObjectType": "CustomSQL",
+      "filters": [],
+      "shouldIncludeAllFields": false,
+      "tableType": "Standard",
+      "semanticMeasurements": [],
+      "semanticDimensions": [
+        {"apiName": "<KEY_ALIAS>", "label": "<Key>", "dataObjectFieldName": "<KEY_ALIAS>", "dataType": "Text",
+         "displayCategory": "Discrete", "isPrimaryKey": false, "isVisible": true, "semanticDataType": "None",
+         "sortOrder": "None"},
+        {"apiName": "<DATE_ALIAS>", "label": "<Date>", "dataObjectFieldName": "<DATE_ALIAS>", "dataType": "DateTime",
+         "displayCategory": "Continuous", "isPrimaryKey": false, "isVisible": true, "semanticDataType": "None",
+         "sortOrder": "None"}
+      ]
+    }
+  ]
+}

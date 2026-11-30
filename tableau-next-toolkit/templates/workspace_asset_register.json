@@ -1,0 +1,5 @@
+{
+  "assetId": "{{SDM_RECORD_ID_FROM_MODEL_GET}}",
+  "assetType": "SemanticModel",
+  "assetUsageType": "Referenced"
+}

@@ -1,0 +1,17 @@
+{
+  "apiName": "{{Left_Object}}_to_{{Right_Object}}",
+  "label": "{{Left Object}} : {{Right Object}}",
+  "leftSemanticDefinitionApiName": "{{Left_Object}}",
+  "rightSemanticDefinitionApiName": "{{Right_Object}}",
+  "cardinality": "ManyToOne",
+  "joinType": "Auto",
+  "criteria": [
+    {
+      "joinOperator": "Equals",
+      "leftFieldType": "TableField",
+      "leftSemanticFieldApiName": "{{Left_Key_Semantic_ApiName}}",
+      "rightFieldType": "TableField",
+      "rightSemanticFieldApiName": "{{Right_Key_Semantic_ApiName}}"
+    }
+  ]
+}

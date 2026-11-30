@@ -1,0 +1,8 @@
+{
+  "_comment": "PATCH /services/data/v66.0/ssot/data-model-object-mappings/<MAP_DEVELOPER_NAME>/field-mappings/<SourceField>_fieldmap_<TargetField>. Adds and merges (proven Aug 2026). Write key is fieldMapping (singular); GET returns fieldMappings. Prefer sending the complete pair set and keep a pre-capture of the map. A pair whose target is a KQ_ column absent on the DMO is dropped with HTTP 200. Remove keys starting with _.",
+  "sourceEntityDeveloperName": "Web_Engagement_Events_1A2B3C4D__dll",
+  "targetEntityDeveloperName": "ssot__EmailEngagement__dlm",
+  "fieldMapping": [
+    { "sourceFieldDeveloperName": "ContentName__c", "targetFieldDeveloperName": "ssot__EmailName__c" }
+  ]
+}

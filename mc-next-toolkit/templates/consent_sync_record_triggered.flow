@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Create_Opt_In</name>
+        <label>Create Opt In</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>createConsent</actionName>
+        <actionType>createConsent</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>consentRequest</name>
+            <value>
+                <apexValue>{&quot;recordList&quot;:[{&quot;engagementChannelTypeId&quot;:&quot;<ENGAGEMENT_CHANNEL_TYPE_EMAIL_ID>&quot;,&quot;commSubscriptionId&quot;:&quot;<COMM_SUBSCRIPTION_ID>&quot;,&quot;commSubscriptionChannelTypeId&quot;:&quot;<COMM_SUBSCRIPTION_CHANNEL_TYPE_ID>&quot;,&quot;contactPointValue&quot;:&quot;{!Get_Contact.Email}&quot;,&quot;consentStatus&quot;:&quot;OptIn&quot;,&quot;senderCode&quot;:&quot;&quot;,&quot;flowName&quot;:&quot;Brand_Consent_Sync&quot;,&quot;assetName&quot;:&quot;Brand Consent Sync&quot;,&quot;flowTriggerType&quot;:&quot;RecordAfterSave&quot;,&quot;flowDataSpaceApiName&quot;:&quot;&quot;}]}</apexValue>
+            </value>
+        </inputParameters>
+        <nameSegment>createConsent</nameSegment>
+        <offset>0</offset>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </actionCalls>
+    <actionCalls>
+        <name>Create_Opt_Out</name>
+        <label>Create Opt Out</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>createConsent</actionName>
+        <actionType>createConsent</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>consentRequest</name>
+            <value>
+                <apexValue>{&quot;recordList&quot;:[{&quot;engagementChannelTypeId&quot;:&quot;<ENGAGEMENT_CHANNEL_TYPE_EMAIL_ID>&quot;,&quot;commSubscriptionId&quot;:&quot;<COMM_SUBSCRIPTION_ID>&quot;,&quot;commSubscriptionChannelTypeId&quot;:&quot;<COMM_SUBSCRIPTION_CHANNEL_TYPE_ID>&quot;,&quot;contactPointValue&quot;:&quot;{!Get_Contact.Email}&quot;,&quot;consentStatus&quot;:&quot;OptOut&quot;,&quot;senderCode&quot;:&quot;&quot;,&quot;flowName&quot;:&quot;Brand_Consent_Sync&quot;,&quot;assetName&quot;:&quot;Brand Consent Sync&quot;,&quot;flowTriggerType&quot;:&quot;RecordAfterSave&quot;,&quot;flowDataSpaceApiName&quot;:&quot;&quot;}]}</apexValue>
+            </value>
+        </inputParameters>
+        <nameSegment>createConsent</nameSegment>
+        <offset>0</offset>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </actionCalls>
+    <apiVersion>68.0</apiVersion>
+    <decisions>
+        <name>Valid_Email_And_Status</name>
+        <label>Valid email and status?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Skip</defaultConnectorLabel>
+        <rules>
+            <name>Opt_In</name>
+            <conditionLogic>1 AND (NOT 2) AND 3</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Contact.Email</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue><booleanValue>false</booleanValue></rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Contact.Email</leftValueReference>
+                <operator>EndsWith</operator>
+                <rightValue><stringValue><PLACEHOLDER_DOMAIN></stringValue></rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.PrivacyConsentStatus</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue><stringValue>OptIn</stringValue></rightValue>
+            </conditions>
+            <connector><targetReference>Create_Opt_In</targetReference></connector>
+            <label>Opt In</label>
+        </rules>
+        <rules>
+            <name>Opt_Out</name>
+            <conditionLogic>1 AND (NOT 2) AND 3</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Contact.Email</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue><booleanValue>false</booleanValue></rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Contact.Email</leftValueReference>
+                <operator>EndsWith</operator>
+                <rightValue><stringValue><PLACEHOLDER_DOMAIN></stringValue></rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.PrivacyConsentStatus</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue><stringValue>OptOut</stringValue></rightValue>
+            </conditions>
+            <connector><targetReference>Create_Opt_Out</targetReference></connector>
+            <label>Opt Out</label>
+        </rules>
+    </decisions>
+    <description>TEMPLATE: syncs CRM ContactPointTypeConsent for one consent name to MC Next with Create Consent, async after commit, on create or status change. Skips empty and placeholder emails. Replace the &lt;...&gt; placeholders; ids must belong to a subscription registered in MC Next (runbook/10 §6).</description>
+    <environments>Default</environments>
+    <interviewLabel>Brand Consent Sync {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Brand Consent Sync</label>
+    <processMetadataValues><name>BuilderType</name><value><stringValue>LightningFlowBuilder</stringValue></value></processMetadataValues>
+    <processMetadataValues><name>CanvasMode</name><value><stringValue>AUTO_LAYOUT_CANVAS</stringValue></value></processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_Contact</name>
+        <label>Get Contact</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
+        <connector><targetReference>Valid_Email_And_Status</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>IndividualId</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>$Record.PartyId</elementReference></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Contact</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Email</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <filterFormula>AND({!$Record.Name} = &apos;<CPTC_NAME e.g. Brand-Marketing-Email>&apos;, OR(ISNEW(), ISCHANGED({!$Record.PrivacyConsentStatus})))</filterFormula>
+        <object>ContactPointTypeConsent</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <scheduledPaths>
+            <name>Run_Async</name>
+            <connector><targetReference>Get_Contact</targetReference></connector>
+            <pathType>AsyncAfterCommit</pathType>
+        </scheduledPaths>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Draft</status>
+</Flow>

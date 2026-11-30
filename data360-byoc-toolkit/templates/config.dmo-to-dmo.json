@@ -1,0 +1,55 @@
+{
+  "_comment": "DMO-to-DMO Code Extension config. Author BY HAND — `script scan` is not authoritative for DMO packages. The output DMO is provisioned by the transform from this schema; do NOT pre-create it. See runbook §6 and §8.",
+  "sdkVersion": "6.1.0",
+  "entryPoint": "entrypoint.py",
+  "dataspace": "default",
+  "permissions": {
+    "read": {
+      "dmo": [
+        "<UniverseLink__dlm>",
+        "<SourceA__dlm>",
+        "<SourceB__dlm>"
+      ]
+    },
+    "write": {
+      "dmo": [
+        "<Output__dlm>"
+      ]
+    }
+  },
+  "dataObjects": [
+    {
+      "name": "<Output__dlm>",
+      "label": "<Output label>",
+      "type": "dataModelObject",
+      "category": "profile",
+      "fields": [
+        {
+          "_comment": "Redundant/throwaway id used ONLY as the PK key qualifier. The platform re-provisions it as a System field. Give it the same value as the PK in code.",
+          "name": "DecisionFactId__c",
+          "label": "Decision Fact ID",
+          "dataType": "Text",
+          "isPrimaryKey": false
+        },
+        {
+          "_comment": "PK = the natural one-to-one id (Unified Individual FK). Stays creationType=Transform so it can be the relationship source. Its mandatory keyQualifierFieldName points at the throwaway id above.",
+          "name": "UnifiedIndividualId__c",
+          "label": "Unified Individual ID",
+          "dataType": "Text",
+          "isPrimaryKey": true,
+          "keyQualifierFieldName": "DecisionFactId__c"
+        },
+        { "name": "<CatA>BrowseCount__c",   "label": "<CatA> Browse Count",   "dataType": "Number", "isPrimaryKey": false },
+        { "name": "<CatA>PurchaseCount__c", "label": "<CatA> Purchase Count", "dataType": "Number", "isPrimaryKey": false },
+        { "name": "<CatA>CartCount__c",     "label": "<CatA> Cart Count",     "dataType": "Number", "isPrimaryKey": false },
+        { "name": "<CatA>EmailCount__c",    "label": "<CatA> Email Count",    "dataType": "Number", "isPrimaryKey": false },
+        {
+          "name": "GeneratedAt__c",
+          "label": "Generated At",
+          "dataType": "DateTime",
+          "isPrimaryKey": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "_comment": "POST /services/data/vXX.0/ssot/data-transforms — creates the BATCH transform AND provisions the transform-type output DMO from definition.outputDataObjects. Do NOT pre-create the DMO. This POST blocks for minutes (may even 500) but commits server-side; poll, do not re-POST. The datacustomcode SDK builds this exact body from config.json (_data_object_to_output maps keyQualifierFieldName -> keyQualifierField), so importing the SDK helpers and posting the result is the simplest headless driver. Placeholders in <angle brackets>.",
+  "name": "<TransformName>",
+  "label": "<Transform label>",
+  "type": "BATCH",
+  "dataSpaceName": "default",
+  "definition": {
+    "type": "DCSQL",
+    "manifest": {
+      "nodes": {
+        "<Output__dlm>": { "type": "write", "dataSpaceName": "default" }
+      },
+      "sources": {
+        "<UniverseLink__dlm>": { "dataSpaceName": "default" },
+        "<SourceA__dlm>": { "dataSpaceName": "default" }
+      },
+      "macros": {
+        "macro": {
+          "byoc": {
+            "arguments": [
+              { "name": "<CodeExtensionName>" }
+            ]
+          }
+        }
+      }
+    },
+    "outputDataObjects": [
+      {
+        "name": "<Output__dlm>",
+        "label": "<Output label>",
+        "dataSpaceName": "default",
+        "fields": [
+          { "name": "DecisionFactId__c", "label": "Decision Fact ID", "type": "Text" },
+          {
+            "name": "UnifiedIndividualId__c",
+            "label": "Unified Individual ID",
+            "type": "Text",
+            "isPrimaryKey": true,
+            "keyQualifierField": "DecisionFactId__c"
+          },
+          { "name": "<CatA>BrowseCount__c", "label": "<CatA> Browse Count", "type": "Number" },
+          { "name": "GeneratedAt__c", "label": "Generated At", "type": "DateTime" }
+        ]
+      }
+    ]
+  }
+}

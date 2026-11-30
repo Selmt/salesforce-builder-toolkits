@@ -1,0 +1,158 @@
+{
+  "label": "<Index Label>",
+  "developerName": "<Index_Developer_Name>",
+  "description": "<what this index covers>",
+  "sourceDmoDeveloperName": "<UDMO>__dlm",
+  "chunkDmoName": "<Index Label> chunk",
+  "chunkDmoDeveloperName": "<Index_Developer_Name>_chunk",
+  "vectorDmoName": "<Index Label> index",
+  "vectorDmoDeveloperName": "<Index_Developer_Name>_index",
+  "searchType": "HYBRID",
+  "processingType": "NEAR_REALTIME",
+  "parsingConfigurations": [
+    {
+      "config": {
+        "id": "docling_parsing",
+        "userValues": []
+      },
+      "fileExtensions": [
+        "pdf"
+      ],
+      "sourceDmoDeveloperName": "<UDMO>__dlm",
+      "sourceDmoFieldDeveloperName": "ResolvedFilePath__c"
+    }
+  ],
+  "preProcessingConfigurations": [],
+  "postProcessingConfigurations": [],
+  "transformConfigurations": [],
+  "chunkingConfiguration": {
+    "fileLevelConfiguration": {
+      "perFileExtensions": [
+        {
+          "fileExtension": "pdf",
+          "config": {
+            "id": "section_aware_chunking",
+            "userValues": [
+              {
+                "id": "max_tokens",
+                "value": "512"
+              },
+              {
+                "id": "overlap_tokens",
+                "value": "50"
+              }
+            ]
+          },
+          "citations": [
+            "page_number"
+          ],
+          "decorators": [
+            {
+              "decoratorId": "prepend",
+              "dmoDeveloperName": "<Metadata_DMO>__dlm",
+              "dmoFieldDeveloperName": "ChunkContext__c",
+              "relationships": [
+                {
+                  "sourceDmoDeveloperName": "<UDMO>__dlm",
+                  "sourceDmoFieldDeveloperName": "FilePath__c",
+                  "targetDmoDeveloperName": "<Metadata_DMO>__dlm",
+                  "targetDmoFieldDeveloperName": "FilePath__c"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "vectorEmbedding": {
+    "vectorEmbeddingRelatedFields": [
+      {
+        "relatedDmoDeveloperName": "<Metadata_DMO>__dlm",
+        "relatedDmoFieldDeveloperName": "DocumentType__c",
+        "relationshipCardinality": "OneToOne",
+        "relationships": [
+          {
+            "sourceDmoDeveloperName": "<UDMO>__dlm",
+            "sourceDmoFieldDeveloperName": "FilePath__c",
+            "targetDmoDeveloperName": "<Metadata_DMO>__dlm",
+            "targetDmoFieldDeveloperName": "FilePath__c"
+          }
+        ]
+      },
+      {
+        "relatedDmoDeveloperName": "<Metadata_DMO>__dlm",
+        "relatedDmoFieldDeveloperName": "Brand__c",
+        "relationshipCardinality": "OneToOne",
+        "relationships": [
+          {
+            "sourceDmoDeveloperName": "<UDMO>__dlm",
+            "sourceDmoFieldDeveloperName": "FilePath__c",
+            "targetDmoDeveloperName": "<Metadata_DMO>__dlm",
+            "targetDmoFieldDeveloperName": "FilePath__c"
+          }
+        ]
+      },
+      {
+        "relatedDmoDeveloperName": "<Metadata_DMO>__dlm",
+        "relatedDmoFieldDeveloperName": "Language__c",
+        "relationshipCardinality": "OneToOne",
+        "relationships": [
+          {
+            "sourceDmoDeveloperName": "<UDMO>__dlm",
+            "sourceDmoFieldDeveloperName": "FilePath__c",
+            "targetDmoDeveloperName": "<Metadata_DMO>__dlm",
+            "targetDmoFieldDeveloperName": "FilePath__c"
+          }
+        ]
+      },
+      {
+        "relatedDmoDeveloperName": "<Metadata_DMO>__dlm",
+        "relatedDmoFieldDeveloperName": "ProductName__c",
+        "relationshipCardinality": "OneToOne",
+        "relationships": [
+          {
+            "sourceDmoDeveloperName": "<UDMO>__dlm",
+            "sourceDmoFieldDeveloperName": "FilePath__c",
+            "targetDmoDeveloperName": "<Metadata_DMO>__dlm",
+            "targetDmoFieldDeveloperName": "FilePath__c"
+          }
+        ]
+      },
+      {
+        "relatedDmoDeveloperName": "<UDMO>__dlm",
+        "relatedDmoFieldDeveloperName": "FilePath__c",
+        "relationships": []
+      }
+    ]
+  },
+  "vectorEmbeddingConfiguration": {
+    "embeddingModel": {
+      "id": "multilingual-e5-large",
+      "userValues": [
+        {
+          "id": "dimension",
+          "value": "1024"
+        },
+        {
+          "id": "max_token_limit",
+          "value": "512"
+        }
+      ]
+    },
+    "index": {
+      "id": "HNSW",
+      "userValues": [
+        {
+          "id": "hnswEfConstruction",
+          "value": "2000"
+        },
+        {
+          "id": "M",
+          "value": "64"
+        }
+      ]
+    },
+    "similarityMetric": "COSINE"
+  }
+}

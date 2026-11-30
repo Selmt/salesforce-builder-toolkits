@@ -1,0 +1,15 @@
+{
+  "apiName": "{{SDM_API_NAME}}",
+  "label": "{{SDM Label}}",
+  "dataspace": "default",
+  "semanticDataObjects": [
+    {
+      "apiName": "{{Anchor_Object}}",
+      "label": "{{Anchor Object Label}}",
+      "dataObjectName": "{{Source_Object__dlm}}",
+      "dataObjectType": "Dmo",
+      "tableType": "Standard",
+      "shouldIncludeAllFields": false
+    }
+  ]
+}

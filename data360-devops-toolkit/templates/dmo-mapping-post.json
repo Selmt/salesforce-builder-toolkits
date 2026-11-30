@@ -1,0 +1,9 @@
+{
+  "_comment": "POST /services/data/v66.0/ssot/data-model-object-mappings?dataspace=default creates the whole DLO->DMO map (see runbook/dmo-mapping.md section 3). Write key fieldMapping is SINGULAR (GET returns fieldMappings). Map the primary key. DUPLICATE_DLO_TO_DMO_MAPPING means a map already exists: add pairs with PATCH .../{map}/field-mappings/{fieldMap} instead (templates/dmo-field-mapping-patch.json). Engagement DLOs map only to Engagement DMOs. Never name KQ_* or cdp_sys_* columns. Remove keys starting with _.",
+  "sourceEntityDeveloperName": "Contact_Home__dll",
+  "targetEntityDeveloperName": "ssot__Individual__dlm",
+  "fieldMapping": [
+    { "sourceFieldDeveloperName": "Id__c", "targetFieldDeveloperName": "ssot__Id__c" },
+    { "sourceFieldDeveloperName": "FirstName__c", "targetFieldDeveloperName": "ssot__FirstName__c" }
+  ]
+}

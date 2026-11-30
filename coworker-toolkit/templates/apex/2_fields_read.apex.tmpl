@@ -1,0 +1,28 @@
+// Grants Read on every permissionable field of the next 40 granted objects. Replace __OFF__ with the
+// offset (0, 40, 80, ...) and run until the offset passes the object count printed in the debug line.
+Id ps = [SELECT Id FROM PermissionSet WHERE Name = 'sfdc_a360_sfcrm_data_extract' LIMIT 1].Id;
+Integer offset = __OFF__, size = 40;
+List<String> objs = new List<String>();
+for (ObjectPermissions op : [SELECT SobjectType FROM ObjectPermissions WHERE ParentId = :ps AND PermissionsRead = true ORDER BY SobjectType]) objs.add(op.SobjectType);
+List<String> slice = new List<String>();
+for (Integer i = offset; i < Math.min(objs.size(), offset + size); i++) slice.add(objs[i]);
+Set<String> have = new Set<String>();
+for (FieldPermissions fp : [SELECT Field FROM FieldPermissions WHERE ParentId = :ps AND SobjectType IN :slice]) have.add(fp.Field.toLowerCase());
+Map<String, Schema.SObjectType> g = Schema.getGlobalDescribe();
+List<FieldPermissions> ins = new List<FieldPermissions>();
+for (String o : slice) {
+    Schema.SObjectType t = g.get(o);
+    if (t == null) continue;
+    for (Schema.SObjectField f : t.getDescribe().fields.getMap().values()) {
+        Schema.DescribeFieldResult d = f.getDescribe();
+        if (!d.isPermissionable()) continue;
+        String key = o + '.' + d.getName();
+        if (have.contains(key.toLowerCase())) continue;
+        ins.add(new FieldPermissions(ParentId = ps, SobjectType = o, Field = key, PermissionsRead = true, PermissionsEdit = false));
+    }
+}
+Integer ok = 0; Map<String, Integer> errs = new Map<String, Integer>();
+for (Database.SaveResult r : Database.insert(ins, false)) {
+    if (r.isSuccess()) ok++; else { String m = r.getErrors()[0].getMessage().left(70); errs.put(m, (errs.containsKey(m) ? errs.get(m) : 0) + 1); }
+}
+System.debug('@@R objects ' + objs.size() + ' slice ' + offset + ' fields ' + ins.size() + ' ok ' + ok + ' errs ' + JSON.serialize(errs).left(400));

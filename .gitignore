@@ -1,0 +1,14 @@
+.DS_Store
+.env
+*.env
+*.key
+*.pem
+*.p12
+.sf/
+.sfdx/
+__pycache__/
+*.pyc
+dist/
+backups/
+*.local.md
+*.local.txt

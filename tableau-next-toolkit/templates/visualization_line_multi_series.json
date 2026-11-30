@@ -1,0 +1,270 @@
+{
+  "name": "{{Viz_Api_Name}}",
+  "label": "{{Label: Net Sales Trend by Channel}}",
+  "dataSource": {
+    "name": "{{SDM_API_NAME}}",
+    "label": "{{SDM_API_NAME}}",
+    "type": "SemanticModel"
+  },
+  "workspace": {
+    "name": "{{WORKSPACE_API_NAME}}",
+    "label": "{{WORKSPACE_API_NAME}}"
+  },
+  "interactions": [],
+  "fields": {
+    "F1": {
+      "type": "Field",
+      "displayCategory": "Discrete",
+      "role": "Dimension",
+      "fieldName": "{{Month_Dimension_clc}}"
+    },
+    "F2": {
+      "type": "Field",
+      "displayCategory": "Continuous",
+      "role": "Measure",
+      "fieldName": "{{Measure_Field_clc}}",
+      "function": "UserAgg"
+    },
+    "F3": {
+      "type": "Field",
+      "displayCategory": "Discrete",
+      "role": "Dimension",
+      "fieldName": "{{Series_Dimension}}"
+    }
+  },
+  "visualSpecification": {
+    "columns": [
+      "F1",
+      "F3"
+    ],
+    "rows": [
+      "F2"
+    ],
+    "forecasts": {},
+    "layout": "Vizql",
+    "legends": {},
+    "marks": {
+      "fields": {},
+      "headers": {
+        "encodings": [],
+        "isAutomatic": true,
+        "type": "Text",
+        "stack": {
+          "isAutomatic": true,
+          "isStacked": false
+        }
+      },
+      "panes": {
+        "encodings": [],
+        "isAutomatic": true,
+        "type": "Line",
+        "stack": {
+          "isAutomatic": true,
+          "isStacked": false
+        }
+      }
+    },
+    "measureValues": [],
+    "referenceLines": {},
+    "style": {
+      "axis": {
+        "fields": {
+          "F2": {
+            "isVisible": true,
+            "isZeroLineVisible": true,
+            "range": {
+              "includeZero": false,
+              "type": "Auto"
+            },
+            "scale": {
+              "format": {
+                "numberFormatInfo": {
+                  "decimalPlaces": 2,
+                  "displayUnits": "Auto",
+                  "includeThousandSeparator": true,
+                  "negativeValuesFormat": "Auto",
+                  "prefix": "",
+                  "suffix": "",
+                  "type": "Number"
+                }
+              }
+            },
+            "ticks": {
+              "majorTicks": {
+                "type": "Auto"
+              },
+              "minorTicks": {
+                "type": "Auto"
+              }
+            }
+          }
+        }
+      },
+      "encodings": {
+        "fields": {
+          "F2": {
+            "defaults": {
+              "format": {
+                "numberFormatInfo": {
+                  "decimalPlaces": 2,
+                  "displayUnits": "Auto",
+                  "includeThousandSeparator": true,
+                  "negativeValuesFormat": "Auto",
+                  "prefix": "",
+                  "suffix": "",
+                  "type": "Number"
+                }
+              }
+            }
+          }
+        }
+      },
+      "fieldLabels": {
+        "columns": {
+          "showDividerLine": false,
+          "showLabels": true
+        },
+        "rows": {
+          "showDividerLine": false,
+          "showLabels": true
+        }
+      },
+      "fit": "Entire",
+      "fonts": {
+        "actionableHeaders": {
+          "color": "#0250D9",
+          "size": 13
+        },
+        "axisTickLabels": {
+          "color": "#2E2E2E",
+          "size": 13
+        },
+        "fieldLabels": {
+          "color": "#2E2E2E",
+          "size": 13
+        },
+        "headers": {
+          "color": "#2E2E2E",
+          "size": 13
+        },
+        "legendLabels": {
+          "color": "#2E2E2E",
+          "size": 13
+        },
+        "markLabels": {
+          "color": "#2E2E2E",
+          "size": 13
+        },
+        "marks": {
+          "color": "#2E2E2E",
+          "size": 13
+        }
+      },
+      "headers": {
+        "columns": {
+          "mergeRepeatedCells": true,
+          "showIndex": false
+        },
+        "fields": {
+          "F1": {
+            "hiddenValues": [],
+            "isVisible": true,
+            "showMissingValues": false
+          },
+          "F3": {
+            "hiddenValues": [],
+            "isVisible": true,
+            "showMissingValues": false
+          }
+        },
+        "rows": {
+          "mergeRepeatedCells": true,
+          "showIndex": false
+        }
+      },
+      "lines": {
+        "axisLine": {
+          "color": "#C9C9C9"
+        },
+        "fieldLabelDividerLine": {
+          "color": "#C9C9C9"
+        },
+        "separatorLine": {
+          "color": "#C9C9C9"
+        },
+        "zeroLine": {
+          "color": "#C9C9C9"
+        }
+      },
+      "marks": {
+        "fields": {},
+        "headers": {
+          "color": {
+            "color": ""
+          },
+          "isAutomaticSize": true,
+          "label": {
+            "canOverlapLabels": false,
+            "marksToLabel": {
+              "type": "All"
+            },
+            "showMarkLabels": false
+          },
+          "range": {
+            "reverse": false
+          },
+          "size": {
+            "isAutomatic": true,
+            "type": "Pixel",
+            "value": 13
+          }
+        },
+        "panes": {
+          "color": {
+            "color": ""
+          },
+          "isAutomaticSize": false,
+          "isStackingAxisCentered": false,
+          "label": {
+            "canOverlapLabels": false,
+            "marksToLabel": {
+              "type": "All"
+            },
+            "showMarkLabels": false
+          },
+          "range": {
+            "reverse": false
+          },
+          "size": {
+            "isAutomatic": false,
+            "type": "Pixel",
+            "value": 3
+          }
+        }
+      },
+      "referenceLines": {},
+      "shading": {
+        "backgroundColor": "#FFFFFF",
+        "banding": {}
+      },
+      "showDataPlaceholder": false,
+      "title": {
+        "isVisible": true
+      }
+    }
+  },
+  "view": {
+    "label": "default",
+    "name": "{{Viz_Api_Name}}_default",
+    "viewSpecification": {
+      "sortOrders": {
+        "columns": [],
+        "fields": {},
+        "rows": []
+      },
+      "filter": {
+        "filters": []
+      }
+    }
+  }
+}

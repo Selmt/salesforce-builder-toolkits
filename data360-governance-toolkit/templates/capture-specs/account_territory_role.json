@@ -1,0 +1,17 @@
+{
+  "_comment": "Accounts owned by the user or anyone below them in the role hierarchy, OR in the user's territories or any territory below (needs the Territory_Ancestor DMO). All users; pair with a full-access policy.",
+  "object": ["Account", "ssot__Account__dlm"],
+  "take_action": "any",
+  "conditions": [
+    {"field": ["^Owner"], "operator": "Is Hierarchically Above In", "value": "Role Hierarchy"}
+  ],
+  "join": {
+    "joins": [
+      {"object": ["Account Territory", "Account_Territory__dlm"], "alias": "AT", "on": [["^AT", "^Account Id"], ["^Account", "^Account Id"]]},
+      {"object": ["Territory Ancestor", "Territory_Ancestor__dlm"], "alias": "TA", "on": [["^TA", "^Territory Id"], ["^AT", "^Territory Id"]]},
+      {"object": ["User Sales Territory", "ssot__UserSalesTerritory__dlm"], "alias": "UT", "on": [["^UT", "^Sales Territory"], ["^TA", "^Ancestor Territory Id"]]}
+    ],
+    "filter": {"left": ["^UT", "^User"], "operator": "^Is Equal To", "right": ["^User", "^User Id"]}
+  },
+  "users": "all"
+}

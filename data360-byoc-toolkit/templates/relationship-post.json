@@ -1,0 +1,8 @@
+{
+  "_comment": "POST /services/data/vXX.0/ssot/data-model-objects/<Output__dlm>/relationships — OneToOne from the output DMO's FK to the Unified Individual DMO. The FK field (UnifiedIndividualId__c) MUST be creationType=Transform (i.e. the PK, NOT the key-qualifier companion) or you get 'Field not found for the given developer name'. Verify with GET data-model-objects/<dmo> that it is Transform, not System. Create the relationship AFTER the transform is ACTIVE and BEFORE (or after) the first run.",
+  "fromEntity": "<Output__dlm>",
+  "fromEntityAttribute": "UnifiedIndividualId__c",
+  "toEntity": "<UnifiedIndividual__dlm>",
+  "toEntityAttribute": "ssot__Id__c",
+  "cardinality": "OneToOne"
+}

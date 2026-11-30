@@ -1,0 +1,16 @@
+{
+  "label": "{{Dashboard Label}}",
+  "name": "{{Dashboard_Api_Name}}",
+  "workspaceIdOrApiName": "{{WORKSPACE_API_NAME}}",
+  "style": {
+    "widgetStyle": {
+      "backgroundColor": "#ffffff",
+      "borderColor": "#cccccc",
+      "borderEdges": [],
+      "borderRadius": 4,
+      "borderWidth": 1
+    }
+  },
+  "widgets": {},
+  "layouts": []
+}

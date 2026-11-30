@@ -1,0 +1,10 @@
+{
+  "_comment": "PATCH /services/data/v66.0/ssot/segments/{segmentApiName}. Full create body minus developerName and additionalMetadata. segmentType and segmentOnApiName are required even though they do not change. HTML-decode criteria copied from a GET. Never send segmentOnId, marketSegmentId or marketSegmentDefinitionId. Remove keys starting with _.",
+  "displayName": "Engaged Account Contacts",
+  "description": "Account contacts with engagement in the last 30 days",
+  "segmentType": "<copy verbatim from the source segment's create body>",
+  "segmentOnApiName": "Unified<Individual_Ruleset>__dlm",
+  "lookbackPeriod": "<copy from source>",
+  "includeCriteria": "<HTML-decoded includeCriteria from the source segment>",
+  "excludeCriteria": "<HTML-decoded excludeCriteria from the source segment, or omit>"
+}

@@ -1,0 +1,20 @@
+---
+title: "<System> – system context (Level 1) | Audience: everyone | <YYYY-MM-DD>"
+---
+%% C4 Level 1: your system is ONE box. Users and external systems only. No technology detail.
+flowchart LR
+    user(["<b>User role</b><br/>[Person]<br/>What they want"])
+    sys["<b>Your system</b><br/>[Software system]<br/>What it does for them"]
+    ext1["<b>External system</b><br/>[External system]<br/>Why it matters"]
+    ext2["<b>Another system</b><br/>[External system]<br/>Why it matters"]
+
+    user -->|"asks / uses"| sys
+    sys -->|"reads data from"| ext1
+    sys -->|"sends updates to"| ext2
+
+    classDef person fill:#08427b,color:#ffffff,stroke:#052e56
+    classDef system fill:#1168bd,color:#ffffff,stroke:#0b4884
+    classDef ext fill:#999999,color:#ffffff,stroke:#6b6b6b
+    class user person
+    class sys system
+    class ext1,ext2 ext

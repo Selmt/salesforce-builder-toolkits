@@ -1,0 +1,78 @@
+{
+  "label": "<Retriever Label>",
+  "description": "<description>",
+  "dataSourceType": "SearchIndex",
+  "dataSpaces": [
+    "default"
+  ],
+  "configuration": {
+    "queryType": "NoCode",
+    "input": {
+      "id": "<search index id, 18l...>"
+    },
+    "numberOfResults": 10,
+    "isActive": true,
+    "isCitationEnabled": true,
+    "retrievalMode": "Basic",
+    "outputFields": [
+      {
+        "relatedDmoName": "<Index_Developer_Name>_chunk__dlm",
+        "relatedDmoFieldName": "Chunk__c",
+        "label": "Chunk",
+        "relationships": [
+          {
+            "relationSourceDmoName": "<Index_Developer_Name>_chunk__dlm",
+            "relationSourceDmoFieldName": "SourceRecordId__c",
+            "relationTargetDmoName": "<UDMO>__dlm",
+            "relationTargetDmoFieldName": "FilePath__c"
+          }
+        ]
+      },
+      {
+        "relatedDmoName": "<Index_Developer_Name>_chunk__dlm",
+        "relatedDmoFieldName": "Citations__c",
+        "label": "Citations",
+        "relationships": [
+          {
+            "relationSourceDmoName": "<Index_Developer_Name>_chunk__dlm",
+            "relationSourceDmoFieldName": "SourceRecordId__c",
+            "relationTargetDmoName": "<UDMO>__dlm",
+            "relationTargetDmoFieldName": "FilePath__c"
+          }
+        ]
+      },
+      {
+        "relatedDmoName": "<UDMO>__dlm",
+        "relatedDmoFieldName": "FilePath__c",
+        "label": "File Path",
+        "relationships": []
+      },
+      {
+        "relatedDmoName": "<Metadata_DMO>__dlm",
+        "relatedDmoFieldName": "ProductName__c",
+        "label": "Product Name",
+        "relationships": [
+          {
+            "relationSourceDmoName": "<Metadata_DMO>__dlm",
+            "relationSourceDmoFieldName": "FilePath__c",
+            "relationTargetDmoName": "<UDMO>__dlm",
+            "relationTargetDmoFieldName": "FilePath__c"
+          }
+        ]
+      },
+      {
+        "relatedDmoName": "<Metadata_DMO>__dlm",
+        "relatedDmoFieldName": "DocumentType__c",
+        "label": "Document Type",
+        "relationships": [
+          {
+            "relationSourceDmoName": "<Metadata_DMO>__dlm",
+            "relationSourceDmoFieldName": "FilePath__c",
+            "relationTargetDmoName": "<UDMO>__dlm",
+            "relationTargetDmoFieldName": "FilePath__c"
+          }
+        ]
+      }
+    ]
+  }
+}

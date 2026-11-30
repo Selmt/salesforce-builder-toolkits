@@ -1,0 +1,60 @@
+{
+  "_comment": "POST /services/data/v66.0/ssot/data-graphs. Remove every key starting with _ before sending. Enums: node type upper case (STANDARD|BRIDGE|DERIVED|CALCULATED), usageTag NONE|KEY_QUALIFIER, ciFieldType DIMENSION|MEASURE, timeGranularity title case (Minute|Hour|Day|Week|Month|Year). Every node object, including the CI, must already exist in the target.",
+  "name": "Account_Contact_Graph",
+  "label": "Account Contact Graph",
+  "description": "Unified individual with consent and a calculated engagement score",
+  "dataspaceName": "default",
+  "primaryObjectName": "Unified<Individual_Ruleset>__dlm",
+  "type": "NONE",
+  "fullRefreshConfig": {
+    "schedule": { "frequency": 1, "timeGranularity": "Day" }
+  },
+  "incrementalRefreshConfig": { "enabled": false },
+  "sourceObject": {
+    "name": "Unified<Individual_Ruleset>__dlm",
+    "type": "DERIVED",
+    "fields": [
+      { "sourceFieldName": "ssot__Id__c", "dataType": "Text", "isKeyColumn": true, "isDGRootKeyField": true, "isProjected": true, "usageTag": "NONE" }
+    ],
+    "relatedObjects": [
+      {
+        "name": "UnifiedLink<Individual_Ruleset>__dlm",
+        "type": "BRIDGE",
+        "jsonPath": "$.UnifiedLink<Individual_Ruleset>__dlm",
+        "path": [ { "parentFieldName": "ssot__Id__c", "fieldName": "UnifiedRecordId__c" } ],
+        "fields": [
+          { "sourceFieldName": "UnifiedRecordId__c", "dataType": "Text", "isKeyColumn": false, "isProjected": false, "usageTag": "NONE" },
+          { "sourceFieldName": "SourceRecordId__c", "dataType": "Text", "isKeyColumn": false, "isProjected": false, "usageTag": "NONE" }
+        ],
+        "relatedObjects": [
+          {
+            "name": "ssot__Individual__dlm",
+            "type": "STANDARD",
+            "jsonPath": "$.UnifiedLink<Individual_Ruleset>__dlm.ssot__Individual__dlm",
+            "path": [ { "parentFieldName": "SourceRecordId__c", "fieldName": "ssot__Id__c" } ],
+            "fields": [
+              { "sourceFieldName": "ssot__Id__c", "dataType": "Text", "isKeyColumn": true, "isProjected": true, "usageTag": "NONE" },
+              { "sourceFieldName": "ssot__FirstName__c", "dataType": "Text", "isKeyColumn": false, "isProjected": true, "usageTag": "NONE" }
+            ],
+            "relatedObjects": []
+          }
+        ]
+      },
+      {
+        "name": "Account_Engagement_Score__cio",
+        "type": "CALCULATED",
+        "jsonPath": "$.Account_Engagement_Score__cio",
+        "path": [ { "parentFieldName": "ssot__Id__c", "fieldName": "UnifiedIndividualId__c" } ],
+        "fields": [
+          { "sourceFieldName": "UnifiedIndividualId__c", "dataType": "Text", "isKeyColumn": false, "isProjected": true, "usageTag": "NONE", "ciFieldType": "DIMENSION" },
+          { "sourceFieldName": "Engagement_Score__c", "dataType": "Number", "isKeyColumn": false, "isProjected": true, "usageTag": "NONE", "ciFieldType": "MEASURE" }
+        ],
+        "topKFilterCriteria": {
+          "_comment": "Optional. sortOrder must be ASC or DESC (GET returns lower case). Remove this block if unused.",
+          "orderCriteria": [ { "fieldName": "Engagement_Score__c", "sortOrder": "DESC" } ]
+        },
+        "relatedObjects": []
+      }
+    ]
+  }
+}

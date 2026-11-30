@@ -1,0 +1,25 @@
+{
+  "_comment": "Instantiate a CRM stream bundle of an INSTALLED Salesforce-managed product kit (see runbook/connect-api-catalog.md section 12). Not for org-built DevOps kits. Connect REST: POST /services/data/v66.0/ssot/datakit/<KIT_DEVELOPER_NAME>?asyncMode=true with the 'rest' body. Flow alternative: POST /services/data/v66.0/actions/custom/flow/sfdatakit__DeployDataKitComponents with the 'flow' body; there the org id nests as bundleCRMConfig.OrgId, and the answer is a Flow__InterviewGuid in status Waiting. orgId is the 15-character id of the CRM org behind the connection. Verify by DataKitDeploymentLog SOQL and by reading each stream back by name. Whether dataKitComponentsInput is a JSON string or a native array was not recorded; check the Deploy Data Kit Components guide before first use. Send only one of the two bodies, without keys starting with _.",
+  "rest": {
+    "components": [
+      {
+        "type": "DataStreamBundle",
+        "config": {
+          "connectorType": "CRM",
+          "bundleName": "<BUNDLE_DEVELOPER_NAME>",
+          "forceNoRefresh": false,
+          "bundleConfig": { "orgId": "<15_CHAR_CRM_ORG_ID>" }
+        }
+      }
+    ]
+  },
+  "flow": {
+    "inputs": [
+      {
+        "dataKitNameInput": "<KIT_DEVELOPER_NAME>",
+        "dataKitDataSpaceInput": "default",
+        "dataKitComponentsInput": "[{\"type\": \"DataStreamBundle\", \"config\": {\"connectorType\": \"CRM\", \"bundleName\": \"<BUNDLE_DEVELOPER_NAME>\", \"bundleConfig\": {\"bundleCRMConfig\": {\"OrgId\": \"<15_CHAR_CRM_ORG_ID>\"}}}}]"
+      }
+    ]
+  }
+}

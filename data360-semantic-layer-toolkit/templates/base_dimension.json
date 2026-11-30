@@ -1,0 +1,8 @@
+{
+  "apiName": "{{Field_Api_Name}}",
+  "label": "{{Field Label}}",
+  "dataObjectFieldName": "{{SourceColumn__c}}",
+  "dataType": "Text",
+  "displayCategory": "Discrete",
+  "description": "{{Meaning, allowed values, how blanks are stored}}"
+}

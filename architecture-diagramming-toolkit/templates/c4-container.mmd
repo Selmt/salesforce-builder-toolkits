@@ -1,0 +1,33 @@
+---
+title: "<System> – C4 container view (Level 2) | Scope: <in / out> | Audience: <tech leads> | <YYYY-MM-DD>"
+---
+%% Salesforce Diagrams / C4 Level 2. Every box: name, [type: technology], one-line purpose. Every arrow: verb [protocol].
+%% Max ~15 elements. One direction (LR). Solid = sync call / structured data; dotted = <one meaning only, say it in the legend>.
+flowchart LR
+    user(["<b>User role</b><br/>[Person]<br/>What they want"])
+
+    subgraph SYS["<System name> [Software system]"]
+        direction TB
+        c1["<b>Container A</b><br/>[Container: technology]<br/>Purpose in one line"]
+        c2[("<b>Store B</b><br/>[Container: database]<br/>What it holds")]
+    end
+
+    ext["<b>External system</b><br/>[External system: technology]<br/>Why we use it"]
+
+    user -->|"uses [HTTPS]"| c1
+    c1 -->|"reads and writes [SQL]"| c2
+    c1 -->|"calls [REST/JSON]"| ext
+
+    subgraph LEG["Legend"]
+        direction LR
+        l1(["Person"]):::person
+        l2["Container"]:::container
+        l3["External / planned"]:::ext
+    end
+
+    classDef person fill:#08427b,color:#ffffff,stroke:#052e56
+    classDef container fill:#1168bd,color:#ffffff,stroke:#0b4884
+    classDef ext fill:#999999,color:#ffffff,stroke:#6b6b6b
+    class user person
+    class c1,c2 container
+    class ext ext

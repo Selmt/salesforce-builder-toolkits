@@ -1,0 +1,100 @@
+{
+  "apiName": "{{Metric_mtc}}",
+  "label": "{{Metric Label (unit)}}",
+  "description": "{{What it measures, by which date, caveats}}",
+  "aggregationType": "UserAgg",
+  "measurementReference": {
+    "calculatedFieldApiName": "{{Measure_clc}}"
+  },
+  "timeDimensionReference": {
+    "tableFieldReference": {
+      "tableApiName": "{{Fact_Object}}",
+      "fieldApiName": "{{Business_Event_Date}}"
+    }
+  },
+  "timeGrains": [
+    "Day",
+    "Week",
+    "Month",
+    "Quarter",
+    "Year"
+  ],
+  "additionalDimensions": [
+    {
+      "tableFieldReference": {
+        "tableApiName": "{{Dimension_Object_1}}",
+        "fieldApiName": "{{Identifying_Dimension}}"
+      }
+    },
+    {
+      "tableFieldReference": {
+        "tableApiName": "{{Dimension_Object_2}}",
+        "fieldApiName": "{{Breakdown_Dimension}}"
+      }
+    }
+  ],
+  "insightsSettings": {
+    "identifyingDimension": {
+      "identifierDimensionReference": {
+        "tableFieldReference": {
+          "tableApiName": "{{Dimension_Object_1}}",
+          "fieldApiName": "{{Identifying_Dimension}}"
+        }
+      }
+    },
+    "insightsDimensionsReferences": [
+      {
+        "tableFieldReference": {
+          "tableApiName": "{{Dimension_Object_1}}",
+          "fieldApiName": "{{Identifying_Dimension}}"
+        }
+      },
+      {
+        "tableFieldReference": {
+          "tableApiName": "{{Dimension_Object_2}}",
+          "fieldApiName": "{{Breakdown_Dimension}}"
+        }
+      }
+    ],
+    "insightTypes": [
+      {
+        "type": "TopContributors",
+        "enabled": true
+      },
+      {
+        "type": "BottomContributors",
+        "enabled": true
+      },
+      {
+        "type": "ConcentratedContributionAlert",
+        "enabled": true
+      },
+      {
+        "type": "TopDrivers",
+        "enabled": true
+      },
+      {
+        "type": "TopDetractors",
+        "enabled": true
+      },
+      {
+        "type": "CurrentTrend",
+        "enabled": true
+      },
+      {
+        "type": "TrendChangeAlert",
+        "enabled": true
+      },
+      {
+        "type": "ComparisonToExpectedRangeAlert",
+        "enabled": false
+      }
+    ],
+    "singularNoun": "",
+    "pluralNoun": "",
+    "sentiment": "SentimentTypeUpIsGood"
+  },
+  "filters": [],
+  "isCumulative": false,
+  "isGoalEditingBlocked": false
+}

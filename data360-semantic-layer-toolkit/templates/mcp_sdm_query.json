@@ -1,0 +1,5 @@
+{
+  "_note": "Arguments for d360_sdm_query via the self-hosted Data 360 MCP execute tool. structuredSemanticQuery is a JSON-encoded STRING. Check payload_examples for the exact wrapper keys in your server version.",
+  "modelApiNameOrId": "{{SDM_API_NAME}}",
+  "structuredSemanticQuery": "{\"fields\": [{\"rowGrouping\": true, \"expression\": {\"semanticField\": {\"name\": \"{{Calculated_Dimension_clc}}\"}}, \"alias\": \"dim\"}, {\"expression\": {\"semanticField\": {\"name\": \"{{Calculated_Measure_clc}}\"}}, \"alias\": \"value\"}]}"
+}

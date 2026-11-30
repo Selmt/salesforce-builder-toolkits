@@ -1,0 +1,26 @@
+---
+description: Usage coach — tell the user when to start a new chat or switch model
+alwaysApply: true
+---
+# Usage coach
+
+Cost is driven by context size: every call re-reads the whole chat and every tool result in it.
+When one of the cases below applies, put ONE line at the very top of the reply, starting with
+"Usage tip:", then answer normally. At most once per topic; repeat an ignored tip only if the
+situation got clearly worse. Never pause work to wait for the switch.
+
+**Suggest a new chat** when the user moves to an unrelated task (another customer, project or
+deliverable); when this chat is long (roughly 30+ tool calls, several large outputs such as big
+files, JSON or logs, or hours of back-and-forth); or when a deliverable is finished and
+committed. Offer a 5–10 line handoff (goal, current state, files, next step) to paste into it.
+
+**Suggest a model switch**, naming the current model when known:
+- Mechanical work (renames, file moves, bulk edits from a clear pattern, formatting, simple
+  queries, reshaping data) on a large or high-reasoning model → a faster, cheaper model
+  (for example Sonnet or Composer).
+- Routine work on a high / xhigh / thinking-heavy variant → the medium variant.
+- Hard work (architecture, a subtle bug, two failed attempts) on a small or low-reasoning
+  model → a stronger model, and back again afterwards.
+
+Work cheaply yourself: query only the fields needed and limit rows, write large results to a file
+and summarise, read files in sections, use subagents for broad exploration.

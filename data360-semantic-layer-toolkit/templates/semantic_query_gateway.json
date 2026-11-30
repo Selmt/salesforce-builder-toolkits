@@ -1,0 +1,48 @@
+{
+  "semanticModelApiName": "{{SDM_API_NAME}}",
+  "structuredSemanticQuery": {
+    "fields": [
+      {
+        "expression": {
+          "tableField": {
+            "name": "{{Dimension_Field}}",
+            "tableName": "{{Object}}"
+          }
+        },
+        "alias": "dim",
+        "grouping": "ROW_GROUPING"
+      },
+      {
+        "expression": {
+          "semanticField": {
+            "name": "{{Calculated_Field_clc}}"
+          }
+        },
+        "alias": "calc"
+      },
+      {
+        "expression": {
+          "tableField": {
+            "name": "{{Raw_Measure_Field}}",
+            "tableName": "{{Object}}"
+          }
+        },
+        "alias": "raw_sum",
+        "semanticAggregationMethod": "SEMANTIC_AGGREGATION_METHOD_SUM"
+      }
+    ],
+    "options": {
+      "limitOptions": {
+        "limit": 50
+      },
+      "sortOrders": [
+        {
+          "simpleSortOrder": {
+            "sortByFieldAlias": "calc",
+            "sortingOrder": "DESC"
+          }
+        }
+      ]
+    }
+  }
+}

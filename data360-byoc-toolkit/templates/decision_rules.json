@@ -1,0 +1,19 @@
+{
+  "_comment": "Human-editable source of truth for client rules. Also embedded in entrypoint.py as EMBEDDED_RULES because the runtime does not reliably stage files/. A unit test must assert the two match.",
+  "prefix_len": 8,
+  "categories": {
+    "<CatA>": {
+      "skus": ["<sku1>", "<sku2>"],
+      "email": "<EMAIL_NAME_A>"
+    },
+    "<CatB>": {
+      "skus": ["<sku3>"],
+      "email": "<EMAIL_NAME_B>"
+    }
+  },
+  "windows": {
+    "browse_days": [2, 1],
+    "purchase_days": [2],
+    "cart_days": [2]
+  }
+}

@@ -1,0 +1,246 @@
+{
+  "version": "v1",
+  "object": "Sales_Data__dlm",
+  "statements": [
+    {
+      "statement": "Sales_Data__dlm has one row per sales line: one billing day x one sales document x one material group x one brand. A row is not an order or a customer. Count orders with COUNT(DISTINCT SDOrderNumber__c) and customers with COUNT(DISTINCT SOLD_TO__c); never use COUNT(*) as a number of orders or customers.",
+      "always_include": true,
+      "lookup_summaries": [],
+      "scope": "public.Sales_Data__dlm",
+      "labels": [
+        "sales_data"
+      ],
+      "enabled": true,
+      "critical": false
+    },
+    {
+      "statement": "All amount fields ending in LC (NetSalesLC__c, GrossSalesLC__c, TotalDiscountLC__c, ReturnsLC__c, OrderedNetSalesLC__c, OrderedGrossSalesLC__c, TotalOrderedDiscountsLC__c) are in the local currency of the row's sales org, given in Currency__c. Never add amounts across different currencies: filter to one Country__c or group by Country__c and Currency__c. UK = Country__c 'GB', currency GBP.",
+      "always_include": true,
+      "lookup_summaries": [],
+      "scope": "public.Sales_Data__dlm",
+      "labels": [
+        "sales_data"
+      ],
+      "enabled": true,
+      "critical": false
+    },
+    {
+      "statement": "When the user asks for sales, revenue, turnover or net sales without saying orders, use SUM(NetSalesLC__c) over all rows. This is invoiced net sales: it already includes returns and credit notes as negative values and invoice-only lines, so do not filter on OrderBehaviourFilter__c or SalesDocType__c unless the user asks for it.",
+      "always_include": true,
+      "lookup_summaries": [],
+      "scope": "public.Sales_Data__dlm",
+      "labels": [
+        "sales_data"
+      ],
+      "enabled": true,
+      "critical": false
+    },
+    {
+      "statement": "The table has no customer name. Customers are identified by SOLD_TO__c, the SAP sold-to number: a 10-character text with leading zeros such as '0000123456'. It equals SAP_ID__c on the Salesforce Account. When the user names a customer or customer group, look up the Account's SAP ID first and filter SOLD_TO__c with an exact text match, keeping the leading zeros.",
+      "always_include": true,
+      "lookup_summaries": [],
+      "scope": "public.Sales_Data__dlm",
+      "labels": [
+        "sales_data"
+      ],
+      "enabled": true,
+      "critical": false
+    },
+    {
+      "statement": "Month__c is the month as text 'yyyymm' (for example '202609'); Date__c is the billing date and OrderDate__c the order date. The data currently covers 202606 to 202609. Interpret 'last month', 'this quarter' or 'recent' relative to MAX(Month__c) in the table, not today's date, and state the months used in the answer.",
+      "always_include": true,
+      "lookup_summaries": [],
+      "scope": "public.Sales_Data__dlm",
+      "labels": [
+        "sales_data"
+      ],
+      "enabled": true,
+      "critical": false
+    },
+    {
+      "statement": "Orders vs invoiced sales: for order intake, booked or ordered sales use SUM(OrderedNetSalesLC__c) and SUM(OrderedQuantity__c) with OrderBehaviourFilter__c = 1. OrderBehaviourFilter__c = 1 marks lines backed by a sales order (ordered values filled); 0 marks invoice-only lines such as third-party revenue recognition and software licences, where ordered values are 0.",
+      "always_include": false,
+      "lookup_summaries": [
+        "orders",
+        "order intake",
+        "ordered sales",
+        "booked sales",
+        "order behaviour",
+        "order volume",
+        "ordered quantity"
+      ],
+      "scope": "public.Sales_Data__dlm",
+      "labels": [
+        "sales_data"
+      ],
+      "enabled": true,
+      "critical": false
+    },
+    {
+      "statement": "Gross, discount and net: NetSalesLC__c = GrossSalesLC__c + TotalDiscountLC__c, because TotalDiscountLC__c is stored as a negative number. Discount rate = -SUM(TotalDiscountLC__c) / SUM(GrossSalesLC__c). Use TotalOrderedDiscountsLC__c only for discounts on orders.",
+      "always_include": false,
+      "lookup_summaries": [
+        "discount",
+        "discount rate",
+        "gross sales",
+        "gross to net",
+        "price erosion",
+        "rebate"
+      ],
+      "scope": "public.Sales_Data__dlm",
+      "labels": [
+        "sales_data"
+      ],
+      "enabled": true,
+      "critical": false
+    },
+    {
+      "statement": "Returns: ReturnsLC__c holds the returned value as a negative number. Return documents have SalesDocType__c values such as 'Returns', 'Returns <country A>', 'Returns <country B>' and 'Ret.Packaging Issue'. On return lines NetSalesLC__c and GrossSalesLC__c are negative too. Return rate = -SUM(ReturnsLC__c) / SUM(GrossSalesLC__c) over lines where ReturnsLC__c = 0.",
+      "always_include": false,
+      "lookup_summaries": [
+        "returns",
+        "return rate",
+        "credit notes",
+        "returned goods",
+        "refunds"
+      ],
+      "scope": "public.Sales_Data__dlm",
+      "labels": [
+        "sales_data"
+      ],
+      "enabled": true,
+      "critical": false
+    },
+    {
+      "statement": "Brand__c values: BrandA, BrandB, BrandC, BrandD, BrandE, BrandF, BrandG, plus 'Others', 'Other Non-Premium' and 'Not assigned'. Portfolio groups used by the sales teams: Premium = BrandA; Value = BrandB and BrandC; Category 2 = BrandD; Category 3 = BrandE; Digital solutions = BrandF and BrandG. Use exact, case-sensitive values.",
+      "always_include": false,
+      "lookup_summaries": [
+        "brand",
+        "premium",
+        "value",
+        "portfolio mix",
+        "share of wallet",
+        "product line",
+        "category",
+        "digital"
+      ],
+      "scope": "public.Sales_Data__dlm.Brand__c",
+      "labels": [
+        "sales_data"
+      ],
+      "enabled": true,
+      "critical": false
+    },
+    {
+      "statement": "eShop and ordering channel: eShop orders have SalesDocType__c = 'eShop Order' (PurchOrderType__c = 'ESHO'). eShop share = SUM(NetSalesLC__c) for 'eShop Order' / SUM(NetSalesLC__c) for all lines with OrderBehaviourFilter__c = 1.",
+      "always_include": false,
+      "lookup_summaries": [
+        "eShop",
+        "online orders",
+        "digital ordering",
+        "channel",
+        "web shop",
+        "eshop share"
+      ],
+      "scope": "public.Sales_Data__dlm",
+      "labels": [
+        "sales_data"
+      ],
+      "enabled": true,
+      "critical": false
+    },
+    {
+      "statement": "Non-standard documents in SalesDocType__c: '3rd party rev rec' and 'Voucher w rev rec' are third-party revenue recognition for one product line; 'Software License' and 'Subscription' are software and subscriptions; 'Consignment Issue' is consignment stock withdrawal; 'Debit Memo Request' and 'Credit Memo Request' are price corrections; 'Not assigned' means no document type was mapped. Include them in total net sales; exclude them only when the user asks for product orders.",
+      "always_include": false,
+      "lookup_summaries": [
+        "document type",
+        "consignment",
+        "software",
+        "subscription",
+        "debit memo",
+        "credit memo",
+        "revenue recognition"
+      ],
+      "scope": "public.Sales_Data__dlm",
+      "labels": [
+        "sales_data"
+      ],
+      "enabled": true,
+      "critical": false
+    },
+    {
+      "statement": "PromoCodeText__c describes the promotion on a line: 'discounted goods', 'free goods', 'exchange products', 'warranty'. 'not assigned' means no promotion. Use it for questions about promotions, free goods or warranty replacements.",
+      "always_include": false,
+      "lookup_summaries": [
+        "promotion",
+        "promo",
+        "free goods",
+        "warranty",
+        "exchange",
+        "discounted goods"
+      ],
+      "scope": "public.Sales_Data__dlm.PromoCodeText__c",
+      "labels": [
+        "sales_data"
+      ],
+      "enabled": true,
+      "critical": false
+    },
+    {
+      "statement": "Trends and growth: compare periods with Month__c. Growth % = (SUM(NetSalesLC__c) in the recent period - SUM in the prior period) / SUM in the prior period * 100. For 'trend' or 'declining', compare the latest two months with the two months before, per customer (SOLD_TO__c) or brand, and ignore customers with no sales in the prior period when ranking declines.",
+      "always_include": false,
+      "lookup_summaries": [
+        "trend",
+        "growth",
+        "decline",
+        "declining",
+        "year over year",
+        "month over month",
+        "drop",
+        "increase",
+        "compare"
+      ],
+      "scope": "public.Sales_Data__dlm",
+      "labels": [
+        "sales_data"
+      ],
+      "enabled": true,
+      "critical": false
+    },
+    {
+      "statement": "Material and product codes MG1__c (material group 1), MPG__c (material pricing group) and PRH5__c (product hierarchy level 5) are SAP codes without descriptions in this table. Report the codes as they are and say that descriptions are not available here; do not invent product names.",
+      "always_include": false,
+      "lookup_summaries": [
+        "material group",
+        "product group",
+        "product hierarchy",
+        "MG1",
+        "MPG",
+        "PRH5",
+        "product mix"
+      ],
+      "scope": "public.Sales_Data__dlm",
+      "labels": [
+        "sales_data"
+      ],
+      "enabled": true,
+      "critical": false
+    },
+    {
+      "statement": "Technical fields not meant for analysis: Todays_Refresh__c (always 'Latest Refresh'), RefreshDATE__c, RefreshTime__c, Latest_Date_By_Org__c, UniqueIDRowCount__c (always 1) and PartnerMaterialBucket__c (almost always 'Other'). Do not group or filter by them unless the user asks about data freshness.",
+      "always_include": false,
+      "lookup_summaries": [
+        "refresh",
+        "data freshness",
+        "last updated",
+        "technical fields"
+      ],
+      "scope": "public.Sales_Data__dlm",
+      "labels": [
+        "sales_data"
+      ],
+      "enabled": true,
+      "critical": false
+    }
+  ]
+}

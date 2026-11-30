@@ -1,0 +1,10 @@
+{
+  "_comment": "Step 1 of the computed-key route: POST /services/data/v66.0/ssot/data-lake-objects. Name is BARE (no __dll). Seed only the primary key (plus the event-date field for Engagement); widen afterwards with PATCH /ssot/data-lake-objects/<name>__dll carrying the remaining dataLakeFieldInputRepresentations. The data space must be set here: PATCH refuses it. Never include KQ_*, cdp_sys_*, DataSource, DataSourceObject, InternalOrganization. Field dataType values: Text, Number, Date, DateTime, Boolean, Email, Phone, Url, Currency, Percent. Remove keys starting with _.",
+  "name": "Account_Relationship_Events",
+  "label": "Account Relationship Events",
+  "category": "Other",
+  "dataspaceInfo": [ { "name": "default" } ],
+  "dataLakeFieldInputRepresentations": [
+    { "name": "Composite_Key", "label": "Composite Key", "dataType": "Text", "isPrimaryKey": true }
+  ]
+}

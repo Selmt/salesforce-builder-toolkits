@@ -1,0 +1,76 @@
+' Salesforce brand theme for PlantUML UML diagrams (diagram-beautifier palette)
+skinparam shadowing false
+skinparam roundCorner 14
+skinparam dpi 96
+skinparam defaultFontName "Salesforce Sans"
+skinparam defaultFontSize 12
+skinparam defaultFontColor #001E5B
+skinparam ArrowColor #001E5B
+skinparam ArrowThickness 1.6
+skinparam ArrowFontColor #022AC0
+skinparam ArrowFontSize 11
+skinparam ArrowFontStyle bold
+skinparam packageBorderColor #90D0FE
+skinparam packageBorderThickness 1.6
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #90D0FE
+  BorderThickness 1.6
+  FontColor #022AC0
+  FontStyle bold
+  FontSize 14
+}
+skinparam component {
+  BackgroundColor #EAF5FE
+  BorderColor #066AFE
+  BorderThickness 1.6
+  FontColor #001E5B
+  FontStyle bold
+  StereotypeFontColor #022AC0
+  StereotypeFontSize 10
+}
+skinparam component<<target>> {
+  BackgroundColor #FFFFFF
+  BorderColor #04E1CB
+  BorderThickness 2.2
+}
+skinparam database {
+  BackgroundColor #EAF5FE
+  BorderColor #022AC0
+  FontStyle bold
+  StereotypeFontColor #022AC0
+  StereotypeFontSize 10
+}
+skinparam actor {
+  BackgroundColor #EAF5FE
+  BorderColor #001E5B
+  FontStyle bold
+}
+skinparam sequence {
+  ParticipantBackgroundColor #EAF5FE
+  ParticipantBorderColor #066AFE
+  ParticipantBorderThickness 1.6
+  ParticipantFontStyle bold
+  ParticipantFontColor #001E5B
+  ActorBackgroundColor #EAF5FE
+  ActorBorderColor #001E5B
+  LifeLineBorderColor #90D0FE
+  LifeLineBorderThickness 1.4
+  LifeLineBackgroundColor #90D0FE
+  DividerBackgroundColor #EAF5FE
+  DividerBorderColor #022AC0
+  DividerFontColor #001E5B
+  DividerFontStyle bold
+  GroupBorderColor #022AC0
+  GroupBackgroundColor #EAF5FE
+  GroupHeaderFontColor #FFFFFF
+  GroupFontColor #001E5B
+  GroupBodyBackgroundColor transparent
+  BoxBorderColor #90D0FE
+}
+skinparam sequenceGroupHeaderFontColor #022AC0
+skinparam SequenceMessageAlignment left
+skinparam note {
+  BackgroundColor #FFFFFF
+  BorderColor #04E1CB
+}

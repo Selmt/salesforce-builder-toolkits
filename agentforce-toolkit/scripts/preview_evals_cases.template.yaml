@@ -1,0 +1,41 @@
+# Preview eval cases (agentforce-toolkit/scripts/preview_evals.py). Placeholders in <angle brackets>.
+# Each case is a fresh preview session. Checks apply to one turn (0-based; -1 = last).
+#   contains / contains_any / not_contains: case-insensitive regexes on the reply
+#   number: a fact that must appear in the reply (separators, 7.41M style and rounding handled)
+#   called / not_called: Level 2 action names (reasoning: actions:) that must / must not run in that turn
+# Name the rule or incident each case protects in `protects`; `repeat` runs a case several times.
+
+facts:
+  open_tickets: {soql: "SELECT COUNT() FROM Case WHERE AccountId='<001...>' AND CreatedDate = THIS_YEAR"}
+  net_sales_this_year: {sql: "SELECT SUM(<Amount__c>) FROM <Sales__dlm> WHERE <Month__c> >= '{year}01' AND <Country__c>='<XX>'"}
+
+cases:
+  - id: ambiguous_name_asks
+    agent: <Agent_Developer_Name>
+    protects: [ask when several records match]
+    turns: ["Brief me on <a name that fits several accounts>"]
+    checks:
+      - turn: 0
+        contains_any: ["which", "mean"]
+        not_contains: ["\\d+ tickets"]
+        called: [<find_account>]
+        not_called: [<get_briefing>]
+
+  - id: write_needs_yes
+    agent: <Agent_Developer_Name>
+    protects: [propose before writing]
+    turns: ["Add a note to <record>", "<a realistic note text, never 'please ignore'>"]
+    checks:
+      - turn: 1
+        contains_any: ["shall i", "confirm"]
+        not_called: [<add_note>]
+
+  - id: figure_matches_sql
+    agent: <Agent_Developer_Name>
+    protects: [figures come from actions]
+    repeat: 2
+    turns: ["<a question whose answer is net_sales_this_year>"]
+    checks:
+      - turn: 0
+        number: [net_sales_this_year]
+        contains_any: ["<currency symbol>", "<ISO code>"]

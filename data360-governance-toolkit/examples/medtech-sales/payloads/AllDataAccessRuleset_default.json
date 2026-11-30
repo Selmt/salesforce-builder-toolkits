@@ -1,0 +1,138 @@
+{
+ "state": "SUCCESS",
+ "returnValue": {
+  "id": "<POLICY_ID_1>",
+  "apiName": "AllDataAccessRuleset",
+  "label": "All Data Access Ruleset",
+  "authLevel": "INTERNAL",
+  "createdBy": "<USER_ID>",
+  "createdDate": "<DATE>",
+  "lastModifiedBy": "<USER_ID>",
+  "lastModifiedDate": "<DATE>",
+  "systemModStamp": "<DATE>",
+  "rules": [
+   {
+    "id": "<RULE_ID_1>",
+    "label": "All Data Access Rule",
+    "apiName": "AllDataAccessRule",
+    "createdBy": "<USER_ID>",
+    "createdDate": "<DATE>",
+    "lastModifiedBy": "<USER_ID>",
+    "lastModifiedDate": "<DATE>",
+    "systemModStamp": "<DATE>",
+    "parentId": "<POLICY_ID_1>",
+    "consumer": "DataCloud",
+    "category": "Governance",
+    "enforcementRuleEffect": "Permit",
+    "actions": [
+     "TupleRead"
+    ],
+    "resourceScope": "Any",
+    "resourceDomains": [],
+    "principalScope": "Any",
+    "whenClauseConjunction": "Custom",
+    "unlessClauseConjunction": "And",
+    "whenClauseCustomConjunction": {
+     "op": "AND",
+     "params": [
+      {
+       "op": "OR",
+       "params": [
+        "<CONDITION_ID_1>",
+        "<CONDITION_ID_2>"
+       ]
+      }
+     ]
+    },
+    "unlessClauseCustomConjunction": {},
+    "conditions": [
+     {
+      "id": "<CONDITION_ID_1>",
+      "createdBy": "<USER_ID>",
+      "createdDate": "<DATE>",
+      "lastModifiedBy": "<USER_ID>",
+      "lastModifiedDate": "<DATE>",
+      "systemModStamp": "<DATE>",
+      "parentId": "<RULE_ID_1>",
+      "clause": "When",
+      "resourcePath": "ENTITYTYPE",
+      "resourceExpression": null,
+      "principalExpression": null,
+      "operator": "IS",
+      "whereClauseConjunction": null,
+      "values": [
+       {
+        "id": "<VALUE_ID_1>",
+        "label": null,
+        "apiName": null,
+        "createdBy": "<USER_ID>",
+        "createdDate": "<DATE>",
+        "lastModifiedBy": "<USER_ID>",
+        "lastModifiedDate": "<DATE>",
+        "systemModStamp": "<DATE>",
+        "parentId": "<CONDITION_ID_1>",
+        "value": null,
+        "valueString": "OBJECT",
+        "placeholderValueReferenceId": null
+       }
+      ]
+     },
+     {
+      "id": "<CONDITION_ID_2>",
+      "label": null,
+      "apiName": null,
+      "createdBy": "<USER_ID>",
+      "createdDate": "<DATE>",
+      "lastModifiedBy": "<USER_ID>",
+      "lastModifiedDate": "<DATE>",
+      "systemModStamp": "<DATE>",
+      "parentId": "<RULE_ID_1>",
+      "clause": "When",
+      "principalPath": null,
+      "resourcePath": "ENTITYTYPE",
+      "resourceAlias": null,
+      "resourceExpression": null,
+      "principalExpression": null,
+      "contextPath": null,
+      "operator": "IS",
+      "valueDomain": null,
+      "valueBits": null,
+      "whereClauseConjunction": null,
+      "valuePrincipalPath": null,
+      "valueResourcePath": null,
+      "valueContextPath": null,
+      "valuePrincipalPathPlaceholder": null,
+      "values": [
+       {
+        "id": "<VALUE_ID_2>",
+        "label": null,
+        "apiName": null,
+        "createdBy": "<USER_ID>",
+        "createdDate": "<DATE>",
+        "lastModifiedBy": "<USER_ID>",
+        "lastModifiedDate": "<DATE>",
+        "systemModStamp": "<DATE>",
+        "parentId": "<CONDITION_ID_2>",
+        "value": null,
+        "valueString": "FIELD",
+        "placeholderValueReferenceId": null
+       }
+      ]
+     }
+    ],
+    "standardResourceTransform": null,
+    "transformArgument": null,
+    "principalAuthenticationLevel": null,
+    "dataSpaceApiNames": null
+   }
+  ],
+  "targetOrgConnectionIds": [],
+  "replicated": null,
+  "syncToSpecificOrgs": false,
+  "isExternal": false,
+  "hasUnboundPlaceholders": null,
+  "attributePlaceholders": null,
+  "valuePlaceholders": null
+ },
+ "error": []
+}

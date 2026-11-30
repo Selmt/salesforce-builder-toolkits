@@ -1,0 +1,413 @@
+{
+  "label": "{{Dashboard Label}}",
+  "name": "{{Dashboard_Api_Name}}",
+  "workspaceIdOrApiName": "{{WORKSPACE_API_NAME}}",
+  "style": {
+    "widgetStyle": {
+      "backgroundColor": "#ffffff",
+      "borderColor": "#cccccc",
+      "borderEdges": [],
+      "borderRadius": 4,
+      "borderWidth": 1
+    }
+  },
+  "widgets": {
+    "title": {
+      "type": "text",
+      "name": "title",
+      "parameters": {
+        "conditionalFormattingRules": [],
+        "content": [
+          {
+            "attributes": {
+              "bold": true,
+              "size": "20px",
+              "color": "#FFFFFF"
+            },
+            "insert": "{{Dashboard title}}",
+            "rules": []
+          },
+          {
+            "attributes": {
+              "align": "center"
+            },
+            "insert": "\n",
+            "rules": []
+          }
+        ],
+        "receiveFilterSource": {
+          "filterMode": "all",
+          "widgetIds": []
+        },
+        "widgetStyle": {
+          "backgroundColor": "#032D60",
+          "borderColor": "#032D60",
+          "borderEdges": [],
+          "borderRadius": 0,
+          "borderWidth": 1
+        }
+      },
+      "actions": []
+    },
+    "filter_region": {
+      "type": "filter",
+      "name": "filter_region",
+      "label": "Region",
+      "actions": [],
+      "parameters": {
+        "filterOption": {
+          "dataType": "Text",
+          "fieldName": "{{Region_Field}}",
+          "selectionType": "multiple",
+          "objectName": "{{Owning_Data_Object}}"
+        },
+        "isLabelHidden": false,
+        "receiveFilterSource": {
+          "filterMode": "all",
+          "widgetIds": []
+        },
+        "viewType": "list"
+      },
+      "source": {
+        "name": "{{SDM_API_NAME}}"
+      }
+    },
+    "kpi_with": {
+      "type": "metric",
+      "name": "kpi_with",
+      "actions": [],
+      "parameters": {
+        "metricOption": {
+          "layout": {
+            "componentVisibility": {
+              "comparison": true,
+              "insights": false,
+              "details": true,
+              "title": true,
+              "value": true,
+              "chart": true
+            }
+          },
+          "sdmApiName": "{{SDM_API_NAME}}",
+          "sdmId": null
+        },
+        "receiveFilterSource": {
+          "filterMode": "all",
+          "widgetIds": []
+        }
+      },
+      "source": {
+        "name": "{{Metric_With_Feature_mtc}}"
+      }
+    },
+    "kpi_without": {
+      "type": "metric",
+      "name": "kpi_without",
+      "actions": [],
+      "parameters": {
+        "metricOption": {
+          "layout": {
+            "componentVisibility": {
+              "comparison": true,
+              "insights": false,
+              "details": true,
+              "title": true,
+              "value": true,
+              "chart": true
+            }
+          },
+          "sdmApiName": "{{SDM_API_NAME}}",
+          "sdmId": null
+        },
+        "receiveFilterSource": {
+          "filterMode": "all",
+          "widgetIds": []
+        }
+      },
+      "source": {
+        "name": "{{Metric_Without_Feature_mtc}}"
+      }
+    },
+    "kpi_delta": {
+      "type": "metric",
+      "name": "kpi_delta",
+      "actions": [],
+      "parameters": {
+        "metricOption": {
+          "layout": {
+            "componentVisibility": {
+              "comparison": true,
+              "insights": false,
+              "details": true,
+              "title": true,
+              "value": true,
+              "chart": true
+            }
+          },
+          "sdmApiName": "{{SDM_API_NAME}}",
+          "sdmId": null
+        },
+        "receiveFilterSource": {
+          "filterMode": "all",
+          "widgetIds": []
+        }
+      },
+      "source": {
+        "name": "{{Metric_Delta_mtc}}"
+      }
+    },
+    "banner_caveat": {
+      "type": "text",
+      "name": "banner_caveat",
+      "parameters": {
+        "conditionalFormattingRules": [],
+        "content": [
+          {
+            "attributes": {
+              "bold": false,
+              "size": "13px",
+              "color": "#3E3E3C"
+            },
+            "insert": "{{One-line caveat, e.g. scope and date range of the comparison}}",
+            "rules": []
+          },
+          {
+            "attributes": {
+              "align": "center"
+            },
+            "insert": "\n",
+            "rules": []
+          }
+        ],
+        "receiveFilterSource": {
+          "filterMode": "all",
+          "widgetIds": []
+        },
+        "widgetStyle": {
+          "backgroundColor": "#FEF1EE",
+          "borderColor": "#FEF1EE",
+          "borderEdges": [],
+          "borderRadius": 0,
+          "borderWidth": 1
+        }
+      },
+      "actions": []
+    },
+    "{{Viz_Api_Name_Trend}}": {
+      "type": "visualization",
+      "name": "{{Viz_Api_Name_Trend}}",
+      "actions": [],
+      "parameters": {
+        "legendPosition": "Right",
+        "receiveFilterSource": {
+          "filterMode": "all",
+          "widgetIds": []
+        }
+      },
+      "source": {
+        "name": "{{Viz_Api_Name_Trend}}"
+      }
+    },
+    "{{Viz_Api_Name_Breakdown}}": {
+      "type": "visualization",
+      "name": "{{Viz_Api_Name_Breakdown}}",
+      "actions": [],
+      "parameters": {
+        "legendPosition": "Right",
+        "receiveFilterSource": {
+          "filterMode": "all",
+          "widgetIds": []
+        }
+      },
+      "source": {
+        "name": "{{Viz_Api_Name_Breakdown}}"
+      }
+    },
+    "btn_overview": {
+      "type": "button",
+      "name": "btn_overview",
+      "actions": [
+        {
+          "actionType": "navigate",
+          "eventType": "click",
+          "parameters": {
+            "destination": {
+              "target": "overview",
+              "type": "page"
+            }
+          }
+        }
+      ],
+      "parameters": {
+        "alignmentX": "center",
+        "alignmentY": "center",
+        "fontSize": 15,
+        "text": "Overview"
+      }
+    },
+    "btn_detail": {
+      "type": "button",
+      "name": "btn_detail",
+      "actions": [
+        {
+          "actionType": "navigate",
+          "eventType": "click",
+          "parameters": {
+            "destination": {
+              "target": "detail",
+              "type": "page"
+            }
+          }
+        }
+      ],
+      "parameters": {
+        "alignmentX": "center",
+        "alignmentY": "center",
+        "fontSize": 15,
+        "text": "Detail"
+      }
+    },
+    "{{Viz_Api_Name_Detail}}": {
+      "type": "visualization",
+      "name": "{{Viz_Api_Name_Detail}}",
+      "actions": [],
+      "parameters": {
+        "legendPosition": "Right",
+        "receiveFilterSource": {
+          "filterMode": "all",
+          "widgetIds": []
+        }
+      },
+      "source": {
+        "name": "{{Viz_Api_Name_Detail}}"
+      }
+    }
+  },
+  "layouts": [
+    {
+      "name": "default",
+      "label": "default",
+      "columnCount": 48,
+      "maxWidth": 1200,
+      "rowHeight": 20,
+      "style": {
+        "backgroundColor": "#ffffff",
+        "cellSpacingX": 4,
+        "cellSpacingY": 4,
+        "gutterColor": "#f3f3f3"
+      },
+      "pages": [
+        {
+          "name": "overview",
+          "label": "Overview",
+          "widgets": [
+            {
+              "name": "title",
+              "column": 0,
+              "row": 0,
+              "colspan": 48,
+              "rowspan": 3
+            },
+            {
+              "name": "btn_overview",
+              "column": 0,
+              "row": 3,
+              "colspan": 8,
+              "rowspan": 2
+            },
+            {
+              "name": "btn_detail",
+              "column": 8,
+              "row": 3,
+              "colspan": 8,
+              "rowspan": 2
+            },
+            {
+              "name": "filter_region",
+              "column": 36,
+              "row": 3,
+              "colspan": 12,
+              "rowspan": 3
+            },
+            {
+              "name": "kpi_with",
+              "column": 0,
+              "row": 6,
+              "colspan": 16,
+              "rowspan": 8
+            },
+            {
+              "name": "kpi_without",
+              "column": 16,
+              "row": 6,
+              "colspan": 16,
+              "rowspan": 8
+            },
+            {
+              "name": "kpi_delta",
+              "column": 32,
+              "row": 6,
+              "colspan": 16,
+              "rowspan": 8
+            },
+            {
+              "name": "banner_caveat",
+              "column": 0,
+              "row": 14,
+              "colspan": 48,
+              "rowspan": 2
+            },
+            {
+              "name": "{{Viz_Api_Name_Trend}}",
+              "column": 0,
+              "row": 16,
+              "colspan": 24,
+              "rowspan": 14
+            },
+            {
+              "name": "{{Viz_Api_Name_Breakdown}}",
+              "column": 24,
+              "row": 16,
+              "colspan": 24,
+              "rowspan": 14
+            }
+          ]
+        },
+        {
+          "name": "detail",
+          "label": "Detail",
+          "widgets": [
+            {
+              "name": "title",
+              "column": 0,
+              "row": 0,
+              "colspan": 48,
+              "rowspan": 3
+            },
+            {
+              "name": "btn_overview",
+              "column": 0,
+              "row": 3,
+              "colspan": 8,
+              "rowspan": 2
+            },
+            {
+              "name": "btn_detail",
+              "column": 8,
+              "row": 3,
+              "colspan": 8,
+              "rowspan": 2
+            },
+            {
+              "name": "{{Viz_Api_Name_Detail}}",
+              "column": 0,
+              "row": 6,
+              "colspan": 48,
+              "rowspan": 20
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

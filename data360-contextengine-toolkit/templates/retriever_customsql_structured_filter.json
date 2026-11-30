@@ -1,0 +1,37 @@
+{
+  "label": "<Retriever Label>",
+  "description": "Parameterized Custom SQL over a structured DMO (zero-copy or ingested). No hybrid_search — filter/aggregate with :\"Param\" binds for Retriever Actions. Replace table/column names; keep Score for ranking.",
+  "dataSpaces": ["default"],
+  "configuration": {
+    "queryType": "CustomSql",
+    "isActive": true,
+    "numberOfResults": 24,
+    "isCitationEnabled": false,
+    "isAdvancedModeSupported": false,
+    "isEnrichedIndexSupported": false,
+    "isCitationSupported": false,
+    "retrieverQueryTemplateDefinition": {
+      "retrieverQueryTemplate": "SELECT \"g\".\"AccountNumber__c\" AS \"AccountNumber\", \"g\".\"AccountName__c\" AS \"AccountName\", \"g\".\"SalesOrgCode__c\" AS \"SalesOrg\", \"g\".\"Year__c\" AS \"Year\", \"g\".\"Month__c\" AS \"Month\", SUM(\"g\".\"Revenue__c\") AS \"Revenue\", SUM(\"g\".\"Quantity__c\") AS \"Quantity\", 1.0 AS \"Score\" FROM \"<SOURCE_DMO>__dlm\" AS \"g\" WHERE \"g\".\"SalesOrgCode__c\" = :\"SalesOrg\" AND (\"g\".\"AccountNumber__c\" = :\"AccountNumber\" OR \"g\".\"SoldToAccountNumber__c\" = :\"AccountNumber\") GROUP BY \"g\".\"AccountNumber__c\", \"g\".\"AccountName__c\", \"g\".\"SalesOrgCode__c\", \"g\".\"Year__c\", \"g\".\"Month__c\" ORDER BY \"g\".\"Year__c\" DESC, \"g\".\"Month__c\" DESC LIMIT :\"TopK\"",
+      "queryTemplatePlaceholders": [
+        {
+          "placeholderName": ":\"AccountNumber\"",
+          "placeholderDataType": "Text",
+          "placeholderDescription": "CRM account / customer number (action searchText)"
+        },
+        {
+          "placeholderName": ":\"SalesOrg\"",
+          "placeholderDataType": "Text",
+          "placeholderDescription": "CRM sales-org **code** (action placeholder_SalesOrg) — not a long label column"
+        },
+        {
+          "placeholderName": ":\"TopK\"",
+          "placeholderDataType": "Number",
+          "placeholderDescription": "Max rows — pass as string \"24\" on Retriever Actions",
+          "placeholderValue": "24"
+        }
+      ],
+      "mainUserQueryParameterName": "AccountNumber",
+      "searchOverallScoreColumnName": "Score"
+    }
+  }
+}

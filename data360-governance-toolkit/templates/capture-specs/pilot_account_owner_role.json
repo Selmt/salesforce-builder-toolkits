@@ -1,0 +1,9 @@
+{
+  "_comment": "Smallest pilot: accounts owned at or below the user's role, only for users with Department = DG_PILOT. Remember the lockout rule: everyone else loses all accounts unless a full-access rule for them goes live in the same step.",
+  "object": ["Account", "ssot__Account__dlm"],
+  "take_action": "all",
+  "conditions": [
+    {"field": ["^Owner"], "operator": "Is Hierarchically Above In", "value": "Role Hierarchy"}
+  ],
+  "users": {"field": "Department", "operator": "^Is Equal To$", "value": "DG_PILOT"}
+}

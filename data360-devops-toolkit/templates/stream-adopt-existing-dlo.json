@@ -1,0 +1,28 @@
+{
+  "_comment": "Step 2 of the computed-key route: POST /services/data/v66.0/ssot/data-streams for an Ingestion API stream that adopts an existing DLO. existingDataLakeObjectInfo replaces dataLakeObjectInfo, so the key is not validated against the event schema. Every direct pair must be written as sourceFieldLabel -> targetFieldName (sourceFieldName is refused); a body with only formula mappings returns 200 and fails as CREATE_FAILED ~30 min later. The stream name you send is ignored and re-minted. connectorDetails.name and connectorDetails.events are required and never appear on read. Read back until ACTIVE. Exact key names were reconstructed from the working engine and the spec's zero-copy example; verify against your org's spec copy before first use. Remove keys starting with _.",
+  "name": "Account_Relationship_Events",
+  "label": "Account Relationship Events",
+  "datastreamType": "INGESTAPI",
+  "connectorInfo": {
+    "connectorType": "IngestApi",
+    "connectorDetails": {
+      "name": "<INGESTION_API_CONNECTION_NAME>",
+      "events": [ "<EVENT_DEVELOPER_NAME>" ]
+    }
+  },
+  "refreshConfig": { "refreshMode": "UPSERT" },
+  "existingDataLakeObjectInfo": {
+    "name": "Account_Relationship_Events__dll",
+    "dataspaceInfo": [ { "name": "default" } ]
+  },
+  "mappings": [
+    { "sourceFieldLabel": "recipientId", "targetFieldName": "recipientId" },
+    { "sourceFieldLabel": "accountId", "targetFieldName": "accountId" },
+    { "sourceFieldLabel": "relationshipStatus", "targetFieldName": "relationshipStatus" },
+    {
+      "transformationFormula": "sourceField['recipientId'] + '_' + sourceField['accountId']",
+      "targetFieldName": "Composite_Key",
+      "targetFieldReturntype": "Text"
+    }
+  ]
+}

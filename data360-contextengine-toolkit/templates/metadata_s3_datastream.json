@@ -1,0 +1,212 @@
+{
+  "name": "<Metadata_Stream>",
+  "label": "<Metadata Stream>",
+  "datasource": "AwsS3_<S3_Connection_Name>",
+  "datastreamType": "CONNECTORSFRAMEWORK",
+  "connectorInfo": {
+    "connectorType": "DataConnector",
+    "connectorDetails": {
+      "name": "<S3_Connection_Name>"
+    }
+  },
+  "dataLakeObjectInfo": {
+    "label": "<Metadata Stream>",
+    "name": "<Metadata_DLO>__dll",
+    "category": "Other",
+    "dataspaceInfo": [
+      {
+        "name": "default"
+      }
+    ],
+    "dataLakeFieldInputRepresentations": [
+      {
+        "name": "FilePath",
+        "label": "FilePath",
+        "dataType": "Text",
+        "isPrimaryKey": true
+      },
+      {
+        "name": "ProductName",
+        "label": "ProductName",
+        "dataType": "Text",
+        "isPrimaryKey": false
+      },
+      {
+        "name": "Brand",
+        "label": "Brand",
+        "dataType": "Text",
+        "isPrimaryKey": false
+      },
+      {
+        "name": "Strength",
+        "label": "Strength",
+        "dataType": "Text",
+        "isPrimaryKey": false
+      },
+      {
+        "name": "ActiveSubstance",
+        "label": "ActiveSubstance",
+        "dataType": "Text",
+        "isPrimaryKey": false
+      },
+      {
+        "name": "DocumentType",
+        "label": "DocumentType",
+        "dataType": "Text",
+        "isPrimaryKey": false
+      },
+      {
+        "name": "DocumentTypeDE",
+        "label": "DocumentTypeDE",
+        "dataType": "Text",
+        "isPrimaryKey": false
+      },
+      {
+        "name": "Language",
+        "label": "Language",
+        "dataType": "Text",
+        "isPrimaryKey": false
+      },
+      {
+        "name": "ExportDate",
+        "label": "ExportDate",
+        "dataType": "Text",
+        "isPrimaryKey": false
+      },
+      {
+        "name": "RevisionDate",
+        "label": "RevisionDate",
+        "dataType": "Text",
+        "isPrimaryKey": false
+      },
+      {
+        "name": "AssetId",
+        "label": "AssetId",
+        "dataType": "Text",
+        "isPrimaryKey": false
+      },
+      {
+        "name": "ChunkContext",
+        "label": "ChunkContext",
+        "dataType": "Text",
+        "isPrimaryKey": false
+      }
+    ]
+  },
+  "sourceFields": [
+    {
+      "name": "FilePath",
+      "dataType": "Text"
+    },
+    {
+      "name": "ProductName",
+      "dataType": "Text"
+    },
+    {
+      "name": "Brand",
+      "dataType": "Text"
+    },
+    {
+      "name": "Strength",
+      "dataType": "Text"
+    },
+    {
+      "name": "ActiveSubstance",
+      "dataType": "Text"
+    },
+    {
+      "name": "DocumentType",
+      "dataType": "Text"
+    },
+    {
+      "name": "DocumentTypeDE",
+      "dataType": "Text"
+    },
+    {
+      "name": "Language",
+      "dataType": "Text"
+    },
+    {
+      "name": "ExportDate",
+      "dataType": "Text"
+    },
+    {
+      "name": "RevisionDate",
+      "dataType": "Text"
+    },
+    {
+      "name": "AssetId",
+      "dataType": "Text"
+    },
+    {
+      "name": "ChunkContext",
+      "dataType": "Text"
+    }
+  ],
+  "mappings": [
+    {
+      "sourceFieldLabel": "FilePath",
+      "targetFieldName": "FilePath"
+    },
+    {
+      "sourceFieldLabel": "ProductName",
+      "targetFieldName": "ProductName"
+    },
+    {
+      "sourceFieldLabel": "Brand",
+      "targetFieldName": "Brand"
+    },
+    {
+      "sourceFieldLabel": "Strength",
+      "targetFieldName": "Strength"
+    },
+    {
+      "sourceFieldLabel": "ActiveSubstance",
+      "targetFieldName": "ActiveSubstance"
+    },
+    {
+      "sourceFieldLabel": "DocumentType",
+      "targetFieldName": "DocumentType"
+    },
+    {
+      "sourceFieldLabel": "DocumentTypeDE",
+      "targetFieldName": "DocumentTypeDE"
+    },
+    {
+      "sourceFieldLabel": "Language",
+      "targetFieldName": "Language"
+    },
+    {
+      "sourceFieldLabel": "ExportDate",
+      "targetFieldName": "ExportDate"
+    },
+    {
+      "sourceFieldLabel": "RevisionDate",
+      "targetFieldName": "RevisionDate"
+    },
+    {
+      "sourceFieldLabel": "AssetId",
+      "targetFieldName": "AssetId"
+    },
+    {
+      "sourceFieldLabel": "ChunkContext",
+      "targetFieldName": "ChunkContext"
+    }
+  ],
+  "refreshConfig": {
+    "refreshMode": "UPSERT",
+    "frequency": {
+      "frequencyType": "DAILY",
+      "hours": [
+        5
+      ]
+    }
+  },
+  "advancedAttributes": {
+    "fileName": "document_metadata.csv",
+    "fileType": "CSV",
+    "importDirectory": "<folder under connection parentDirectory>",
+    "isMissingFileFailure": true,
+    "areHeadersIncludedInFile": true
+  }
+}

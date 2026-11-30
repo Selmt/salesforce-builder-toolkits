@@ -1,0 +1,11 @@
+PURPOSE: {{What this model answers and for whom.}} Headline measures: {{Measure_A_clc}} ({{one-line meaning}}), {{Measure_B_clc}} ({{...}}).
+
+GRAIN & JOINS: {{Fact_Object}} has one row per {{grain}}. It joins many-to-one to {{Dimension_Object}} on {{key}}. {{Bridge_Object}} links {{A}} to {{B}} and resolves about {{N}} percent of rows, so {{consequence}}. {{Reference_Object}} is reference text only; never aggregate through it.
+
+KEY DEFINITIONS: {{Term}} = {{exact definition, with threshold}}. {{Term 2}} = {{...}}. Rates are shown as 0 to 100 with (%) in the label.
+
+SYNONYMS: {{user word, user word}} = {{model term}}. {{abbreviation}} = {{full name}}. {{name variant}} = {{stored value}}.
+
+DATA CAVEATS: {{Only one snapshot date exists (YYYY-MM-DD); no trend is meaningful.}} {{N placeholder rows carry no score and are excluded from every measure.}} {{Amounts in local currency cannot be added across currencies; use the converted measures.}} {{An account can sit in several territories; do not add territory totals.}} {{Field X looks usable but is empty.}}
+
+PREFERRED MEASURES: For {{question type}}, use {{Measure_clc}}. For {{question type}}, use {{Measure_clc}}, not {{near-duplicate}}. Higher {{measure}} is worse.

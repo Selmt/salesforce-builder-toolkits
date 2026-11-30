@@ -1,0 +1,30 @@
+---
+description: Data 360 (Data Cloud) Connect REST API spec — refresh and look up endpoints. Use whenever the user asks about Data 360 / Data Cloud Connect API endpoints, /ssot/ REST resources, request or response payloads, the cdp-connect-api Swagger/OpenAPI spec, or whether an API exists for a Data 360 feature.
+alwaysApply: false
+---
+
+# Data 360 Connect REST API spec
+
+Local copy: `<path-to-repo>/data360-reference/connect-api/`
+(`cdp-connect-api-Swagger.yaml`, generated `ENDPOINTS.md`, `spec-meta.json`).
+
+## Always refresh first
+
+Each time the user asks about the Connect API or the spec, refresh before answering:
+
+```bash
+cd <path-to-repo>/data360-reference/connect-api && python3 refresh_spec.py
+```
+
+It prints "Unchanged" or the added, removed and newly deprecated operations. Mention any change that
+matters for the question. If it changed something, commit the folder in the Toolkits repo.
+
+## Then look it up
+
+1. `grep -n "<keyword>" ENDPOINTS.md` to find the operation (method, path, summary).
+2. Read the request and response schemas from the YAML (`paths` → `requestBody` → `$ref` →
+   `components/schemas`). Note `**Available Version:**` in field descriptions.
+3. Call it with `sf api request rest "/services/data/v<version>/ssot/..." -o <org>` after confirming the org.
+
+The spec lists GA endpoints; an org can still return `NOT_FOUND` if the feature is gated there. Say
+so instead of concluding the API doesn't exist.

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Access to a custom employee agent and every Apex class it can reach.
+  Replace Sales_Assistant with the agent's developer name and list one classAccesses entry per class:
+  each invocable action, shared utility classes, and classes called by rendered views
+  (custom Lightning types / LWC renderers). Users also need a Data Cloud permission set if actions
+  query Data 360.
+-->
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <agentAccesses>
+        <agentName>Sales_Assistant</agentName>
+        <enabled>true</enabled>
+    </agentAccesses>
+    <classAccesses>
+        <apexClass>SA_AccountBriefing</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>SA_PlanWeekVisits</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>SA_SalesAnalysis</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>SA_LogVisit</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>SA_Util</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>SA_CardController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <description>Access to the Sales Assistant employee agent and its Apex actions.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Sales Assistant Access</label>
+</PermissionSet>

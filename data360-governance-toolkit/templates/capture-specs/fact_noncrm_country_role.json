@@ -1,0 +1,16 @@
+{
+  "_comment": "Fact rows of customers without a CRM account, opened by country for the mapped role and every role above it (CRM Analytics Country2Role pattern). Needs NonCRM_Customer and Country_Role_Access DMOs. 2 joins.",
+  "object": ["Sales Data", "Sales_Data__dlm"],
+  "take_action": "all",
+  "conditions": [
+    {"field": ["^Country"], "operator": "^Has Value"}
+  ],
+  "join": {
+    "joins": [
+      {"object": ["Non-CRM Customer", "NonCRM_Customer__dlm"], "alias": "NC", "on": [["^NC", "^Customer Key"], ["^Sales Data", "^Sold-To SAP ID"]]},
+      {"object": ["Country Role Access", "Country_Role_Access__dlm"], "alias": "CR", "on": [["^CR", "^Country"], ["^Sales Data", "^Country"]]}
+    ],
+    "filter": {"left": ["^CR", "^Role Id"], "operator": "^Is Equal To", "right": ["^User", "^User Role Id"]}
+  },
+  "users": "all"
+}

@@ -1,0 +1,289 @@
+{
+  "name": "UA_to_UI_SFToken_Test_Act",
+  "description": "Test only: segment on Unified Account, activate on related Unified Individual through Account Contact.",
+  "activationTargetName": "{ACTIVATION_TARGET_NAME}",
+  "segmentApiName": "UA_to_UI_SFToken_Test",
+  "dataSpaceName": "default",
+  "refreshType": "FULL_REFRESH",
+  "activationTargetSubjectConfig": {
+    "developerName": "UnifiedssotIndividual{INDIVIDUAL_RULESET}__dlm",
+    "queryPathConfig": {
+      "configs": [
+        {
+          "queryPaths": {
+            "queryPath": [
+              {
+                "objectName": "UnifiedssotAccount{ACCOUNT_RULESET}__dlm",
+                "fieldName": "ssot__Id__c"
+              },
+              {
+                "objectName": "UnifiedLinkssotAccount{ACCOUNT_RULESET}__dlm",
+                "fieldName": "UnifiedRecordId__c"
+              }
+            ]
+          }
+        },
+        {
+          "queryPaths": {
+            "queryPath": [
+              {
+                "objectName": "UnifiedLinkssotAccount{ACCOUNT_RULESET}__dlm",
+                "fieldName": "SourceRecordId__c"
+              },
+              {
+                "objectName": "ssot__Account__dlm",
+                "fieldName": "ssot__Id__c"
+              }
+            ]
+          }
+        },
+        {
+          "queryPaths": {
+            "queryPath": [
+              {
+                "objectName": "ssot__Account__dlm",
+                "fieldName": "ssot__Id__c"
+              },
+              {
+                "objectName": "ssot__AccountContact__dlm",
+                "fieldName": "ssot__AccountId__c"
+              }
+            ]
+          }
+        },
+        {
+          "queryPaths": {
+            "queryPath": [
+              {
+                "objectName": "ssot__AccountContact__dlm",
+                "fieldName": "ssot__IndividualId__c"
+              },
+              {
+                "objectName": "ssot__Individual__dlm",
+                "fieldName": "ssot__Id__c"
+              }
+            ]
+          }
+        },
+        {
+          "queryPaths": {
+            "queryPath": [
+              {
+                "objectName": "ssot__Individual__dlm",
+                "fieldName": "ssot__Id__c"
+              },
+              {
+                "objectName": "UnifiedLinkssotIndividual{INDIVIDUAL_RULESET}__dlm",
+                "fieldName": "SourceRecordId__c"
+              }
+            ]
+          }
+        },
+        {
+          "queryPaths": {
+            "queryPath": [
+              {
+                "objectName": "UnifiedLinkssotIndividual{INDIVIDUAL_RULESET}__dlm",
+                "fieldName": "UnifiedRecordId__c"
+              },
+              {
+                "objectName": "UnifiedssotIndividual{INDIVIDUAL_RULESET}__dlm",
+                "fieldName": "ssot__Id__c"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "attributesConfig": {
+    "attributes": [
+      {
+        "dataSourceType": "Text",
+        "entityName": "UnifiedssotIndividual{INDIVIDUAL_RULESET}__dlm",
+        "label": "Unified Individual Id",
+        "name": "ssot__Id__c",
+        "preferredName": "UnifiedIndividualId",
+        "queryPathConfig": {
+          "configs": []
+        },
+        "referenceAttributeName": "UnifiedIndividualId",
+        "source": "DIRECT",
+        "type": "MODEL"
+      },
+      {
+        "dataSourceType": "Text",
+        "entityName": "UnifiedssotIndividual{INDIVIDUAL_RULESET}__dlm",
+        "label": "First Name",
+        "name": "ssot__FirstName__c",
+        "preferredName": "FirstName",
+        "queryPathConfig": {
+          "configs": []
+        },
+        "referenceAttributeName": "FirstName",
+        "source": "DIRECT",
+        "type": "MODEL"
+      },
+      {
+        "dataSourceType": "Text",
+        "entityName": "UnifiedssotIndividual{INDIVIDUAL_RULESET}__dlm",
+        "label": "Last Name",
+        "name": "ssot__LastName__c",
+        "preferredName": "LastName",
+        "queryPathConfig": {
+          "configs": []
+        },
+        "referenceAttributeName": "LastName",
+        "source": "DIRECT",
+        "type": "MODEL"
+      }
+    ]
+  },
+  "contactPointsConfig": {
+    "contactPoints": [
+      {
+        "entityName": "ssot__ContactPointEmail__dlm",
+        "attributesConfig": {
+          "attributes": [
+            {
+              "label": "Email Address",
+              "name": "ssot__EmailAddress__c"
+            }
+          ]
+        },
+        "filterExpression": {
+          "contactPointDmoFilters": [
+            {
+              "entityName": "ssot__ContactPointEmail__dlm",
+              "filterLimit": {
+                "attributeName": "ssot__Id__c",
+                "maxNumberOfValues": 1,
+                "order": "ASC"
+              },
+              "queryPathConfigForActivateOnToContainer": {
+                "configs": [
+                  {
+                    "queryPaths": {
+                      "queryPath": [
+                        {
+                          "objectName": "UnifiedssotIndividual{INDIVIDUAL_RULESET}__dlm",
+                          "fieldName": "ssot__Id__c"
+                        },
+                        {
+                          "objectName": "UnifiedLinkssotIndividual{INDIVIDUAL_RULESET}__dlm",
+                          "fieldName": "UnifiedRecordId__c"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "queryPaths": {
+                      "queryPath": [
+                        {
+                          "objectName": "UnifiedLinkssotIndividual{INDIVIDUAL_RULESET}__dlm",
+                          "fieldName": "SourceRecordId__c"
+                        },
+                        {
+                          "objectName": "ssot__Individual__dlm",
+                          "fieldName": "ssot__Id__c"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "queryPaths": {
+                      "queryPath": [
+                        {
+                          "objectName": "ssot__Individual__dlm",
+                          "fieldName": "ssot__Id__c"
+                        },
+                        {
+                          "objectName": "ssot__ContactPointEmail__dlm",
+                          "fieldName": "ssot__PartyId__c"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "queryPathConfig": {
+          "configs": [
+            {
+              "queryPaths": {
+                "queryPath": [
+                  {
+                    "objectName": "UnifiedssotIndividual{INDIVIDUAL_RULESET}__dlm",
+                    "fieldName": "ssot__Id__c"
+                  },
+                  {
+                    "objectName": "UnifiedLinkssotIndividual{INDIVIDUAL_RULESET}__dlm",
+                    "fieldName": "UnifiedRecordId__c"
+                  }
+                ]
+              }
+            },
+            {
+              "queryPaths": {
+                "queryPath": [
+                  {
+                    "objectName": "UnifiedLinkssotIndividual{INDIVIDUAL_RULESET}__dlm",
+                    "fieldName": "SourceRecordId__c"
+                  },
+                  {
+                    "objectName": "ssot__Individual__dlm",
+                    "fieldName": "ssot__Id__c"
+                  }
+                ]
+              }
+            },
+            {
+              "queryPaths": {
+                "queryPath": [
+                  {
+                    "objectName": "ssot__Individual__dlm",
+                    "fieldName": "ssot__Id__c"
+                  },
+                  {
+                    "objectName": "ssot__ContactPointEmail__dlm",
+                    "fieldName": "ssot__PartyId__c"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "sourcesConfig": {
+          "contactPointSources": [
+            {
+              "dataSourcePreference": "ANY",
+              "dataSourcePriority": 1,
+              "name": "Any"
+            }
+          ]
+        },
+        "type": "EMAIL"
+      }
+    ]
+  },
+  "staticDataConfig": {
+    "staticData": [
+      {
+        "name": "Segment Name",
+        "value": "SEGMENT_NAME"
+      },
+      {
+        "name": "Activation ID",
+        "value": "ACTIVATION_ID"
+      },
+      {
+        "name": "Activation Name",
+        "value": "ACTIVATION_NAME"
+      }
+    ]
+  },
+  "shouldExcludeDeletes": false,
+  "shouldExcludeUpdates": false
+}

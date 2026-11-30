@@ -1,0 +1,32 @@
+{
+  "label": "<Retriever Label>",
+  "description": "Hybrid search over a structured regulated-text DMO (e.g. approved product claims). Filters superseded rows in SQL (IsReplaced = false) and returns stored wording fields for verbatim grounding.",
+  "dataSpaces": ["default"],
+  "configuration": {
+    "queryType": "CustomSql",
+    "isActive": true,
+    "numberOfResults": 5,
+    "isCitationEnabled": false,
+    "isAdvancedModeSupported": false,
+    "isEnrichedIndexSupported": false,
+    "isCitationSupported": false,
+    "retrieverQueryTemplateDefinition": {
+      "retrieverQueryTemplate": "SELECT \"Source\".\"ClaimId__c\" AS \"ClaimId\", \"Source\".\"ClaimWording__c\" AS \"ClaimWording\", \"Source\".\"ClaimReference__c\" AS \"ClaimReference\", \"searchFunc\".\"hybrid_score__c\" AS \"Score\" FROM hybrid_search(TABLE(\"<INDEX_DEVELOPER_NAME>_index__dlm\"), :\"SearchText\", '', :\"TopK\") AS \"searchFunc\" INNER JOIN \"<INDEX_DEVELOPER_NAME>_chunk__dlm\" AS \"Chunk\" ON \"Chunk\".\"RecordId__c\" = \"searchFunc\".\"RecordId__c\" INNER JOIN \"<SOURCE_DMO>__dlm\" AS \"Source\" ON \"Source\".\"<SOURCE_PK>__c\" = \"Chunk\".\"SourceRecordId__c\" AND \"Source\".\"KQ_<SOURCE_PK>__c\" IS NOT DISTINCT FROM \"Chunk\".\"KQ_SourceRecordId__c\" WHERE \"Source\".\"IsReplaced__c\" = false ORDER BY \"searchFunc\".\"hybrid_score__c\" DESC LIMIT :\"TopK\"",
+      "queryTemplatePlaceholders": [
+        {
+          "placeholderName": ":\"SearchText\"",
+          "placeholderDataType": "Text",
+          "placeholderDescription": "User question"
+        },
+        {
+          "placeholderName": ":\"TopK\"",
+          "placeholderDataType": "Number",
+          "placeholderDescription": "Max results",
+          "placeholderValue": "5"
+        }
+      ],
+      "mainUserQueryParameterName": "SearchText",
+      "searchOverallScoreColumnName": "Score"
+    }
+  }
+}

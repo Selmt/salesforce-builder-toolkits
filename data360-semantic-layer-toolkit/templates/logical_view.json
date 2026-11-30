@@ -1,0 +1,85 @@
+{
+  "_note": "Shape copied from a GET of a working logical view (July 2026). Undocumented: GET an existing view in your org first and diff. Inner data objects need a label; filters need filterLogic.",
+  "apiName": "{{View_lv}}",
+  "label": "{{View Label}}",
+  "semanticViewTypeEnum": "HardJoin",
+  "tableType": "Standard",
+  "filters": [],
+  "semanticUnions": [],
+  "referenceIntegritySemanticDataObjects": [],
+  "semanticDataObjects": [
+    {
+      "apiName": "{{Driver_Object}}",
+      "label": "{{Driver Object}}",
+      "dataObjectName": "{{Driver_Source__dlm}}",
+      "dataObjectType": "Dmo",
+      "tableType": "Standard",
+      "shouldIncludeAllFields": false,
+      "filters": [
+        {
+          "fieldName": "{{Driver_Object}}.{{Filter_Field}}",
+          "operator": "Equals",
+          "values": [
+            "{{Value}}"
+          ]
+        }
+      ],
+      "filterLogic": "1",
+      "semanticDimensions": [
+        {
+          "apiName": "{{Driver_Object}}_Id",
+          "label": "Id",
+          "dataObjectFieldName": "Id__c",
+          "dataType": "Text",
+          "displayCategory": "Discrete"
+        },
+        {
+          "apiName": "{{Driver_Object}}_Child_Key",
+          "label": "Child Key",
+          "dataObjectFieldName": "{{ChildKey__c}}",
+          "dataType": "Text",
+          "displayCategory": "Discrete"
+        }
+      ],
+      "semanticMeasurements": []
+    },
+    {
+      "apiName": "{{Child_Object}}",
+      "label": "{{Child Object}}",
+      "dataObjectName": "{{Child_Source__dlm}}",
+      "dataObjectType": "Dmo",
+      "tableType": "Standard",
+      "shouldIncludeAllFields": false,
+      "filters": [],
+      "semanticDimensions": [
+        {
+          "apiName": "{{Child_Object}}_Id",
+          "label": "Id",
+          "dataObjectFieldName": "Id__c",
+          "dataType": "Text",
+          "displayCategory": "Discrete"
+        }
+      ],
+      "semanticMeasurements": []
+    }
+  ],
+  "semanticRelationships": [
+    {
+      "apiName": "{{Driver_Object}}_to_{{Child_Object}}",
+      "label": "{{Driver Object}} to {{Child Object}}",
+      "leftSemanticDefinitionApiName": "{{Driver_Object}}",
+      "rightSemanticDefinitionApiName": "{{Child_Object}}",
+      "cardinality": "ManyToOne",
+      "joinType": "Left",
+      "criteria": [
+        {
+          "joinOperator": "Equals",
+          "leftFieldType": "TableField",
+          "leftSemanticFieldApiName": "{{Driver_Object}}_Child_Key",
+          "rightFieldType": "TableField",
+          "rightSemanticFieldApiName": "{{Child_Object}}_Id"
+        }
+      ]
+    }
+  ]
+}

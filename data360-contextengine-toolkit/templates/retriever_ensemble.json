@@ -1,0 +1,22 @@
+{
+  "label": "<Ensemble Label>",
+  "description": "<description>",
+  "dataSourceType": "SearchIndex",
+  "dataSpaces": [
+    "default"
+  ],
+  "configuration": {
+    "queryType": "Ensemble",
+    "numberOfResults": 10,
+    "isActive": true,
+    "isCitationEnabled": true,
+    "referencedRetrievers": [
+      {
+        "id": "<retriever id 1, 1Cx...>"
+      },
+      {
+        "id": "<retriever id 2, 1Cx...>"
+      }
+    ]
+  }
+}

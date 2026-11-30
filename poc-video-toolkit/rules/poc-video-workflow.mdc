@@ -1,0 +1,18 @@
+---
+description: Produce a reviewed executive POC demo video
+alwaysApply: true
+---
+
+# POC video workflow
+
+Follow `poc-video-toolkit/AGENT_INSTRUCTIONS.md` (in the Toolkits repo) for every video
+production; detail in its `PLAYBOOK.md` and `GOTCHAS.md`.
+
+- Treat the referenced/current software workspace as the source of truth.
+- Read the implementation and supplied story before writing claims.
+- Keep the final video under five minutes and target 500–600 narration words.
+- Produce a timed storyboard and exact script first.
+- Do not generate final narration or record until the user approves both.
+- Prefer Chrome CDP for web pages and macOS Harness for native or cross-app UI.
+- Never expose credentials, customer data, notifications, or unrelated windows.
+- Validate the final file and document the checks before delivery.

@@ -1,0 +1,32 @@
+{
+  "label": "<RETRIEVER_LABEL>",
+  "dataSpaces": [
+    "default"
+  ],
+  "description": "Hybrid search over a web content index (Sitemap/Crawler UDMO with image processing). For every page hit it also returns that page's image captions (filtered here to nutrition panels; change the LIKE), joined through ParentId__c, so image text always comes with the parent page URL and title.",
+  "customSqlConfiguration": {
+    "isActive": true,
+    "numberOfResults": 10,
+    "retrievalMode": "Basic",
+    "isCitationSupported": false,
+    "isCitationEnabled": false,
+    "retrieverQueryTemplateDefinition": {
+      "retrieverQueryTemplate": "WITH hits AS (\n  SELECT v.hybrid_score__c AS Score, c.Chunk__c AS Chunk, c.ChunkType__c AS ChunkType, s.ExternalSourceId__c AS SrcId,\n         COALESCE(p.ExternalSourceId__c, s.ExternalSourceId__c) AS PageId\n  FROM hybrid_search(TABLE(<INDEX_NAME>_index__dlm), :\"UserQuery\", '', :\"NumOfResults\") AS v\n  JOIN <INDEX_NAME>_chunk__dlm AS c ON c.RecordId__c = v.RecordId__c\n  JOIN <UDMO>__dlm AS s ON s.ExternalSourceId__c = c.SourceRecordId__c\n  LEFT JOIN <UDMO>__dlm AS p ON p.ExternalSourceId__c = s.ParentId__c\n), pages AS (SELECT PageId, MAX(Score) AS Score FROM hits GROUP BY PageId)\nSELECT h.Score AS Score, h.ChunkType AS ChunkType, h.Chunk AS Chunk, pg.URL__c AS ProductPageUrl, pg.Title__c AS ProductTitle FROM hits h JOIN <UDMO>__dlm pg ON pg.ExternalSourceId__c = h.PageId\nUNION ALL\nSELECT pa.Score - 0.001, c2.ChunkType__c, c2.Chunk__c, pg.URL__c, pg.Title__c\nFROM pages pa\nJOIN <UDMO>__dlm img ON img.ParentId__c = pa.PageId\nJOIN <INDEX_NAME>_chunk__dlm c2 ON c2.SourceRecordId__c = img.ExternalSourceId__c\nJOIN <UDMO>__dlm pg ON pg.ExternalSourceId__c = pa.PageId\nWHERE c2.ChunkType__c = 'caption' AND c2.Chunk__c LIKE '%Nutrition Facts%'\nORDER BY 1 DESC\nLIMIT 20\n",
+      "searchOverallScoreColumnName": "Score",
+      "mainUserQueryParameterName": ":\"UserQuery\"",
+      "queryTemplatePlaceholders": [
+        {
+          "placeholderDataType": "Text",
+          "placeholderName": ":\"UserQuery\"",
+          "placeholderDescription": "Consumer question"
+        },
+        {
+          "placeholderDataType": "Number",
+          "placeholderName": ":\"NumOfResults\"",
+          "placeholderValue": "10",
+          "placeholderDescription": "Number of search hits before adding nutrition captions"
+        }
+      ]
+    }
+  }
+}

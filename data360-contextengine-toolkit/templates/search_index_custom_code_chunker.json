@@ -1,0 +1,106 @@
+{
+  "label": "<Index Label>",
+  "developerName": "<Index_Developer_Name>",
+  "description": "Search index using a Data 360 Code Extension Function (SearchIndexChunking) for custom heading/Q&A chunking.",
+  "sourceDmoDeveloperName": "<UDMO>__dlm",
+  "chunkDmoName": "<Index Label> chunk",
+  "chunkDmoDeveloperName": "<Index_Developer_Name>_chunk",
+  "vectorDmoName": "<Index Label> index",
+  "vectorDmoDeveloperName": "<Index_Developer_Name>_index",
+  "searchType": "HYBRID",
+  "processingType": "NEAR_REALTIME",
+  "parsingConfigurations": [
+    {
+      "config": {
+        "id": "docling_parsing",
+        "userValues": []
+      },
+      "fileExtensions": [
+        "docx",
+        "doc",
+        "pdf",
+        "html",
+        "pptx",
+        "xlsx",
+        "csv"
+      ],
+      "sourceDmoDeveloperName": "<UDMO>__dlm",
+      "sourceDmoFieldDeveloperName": "ResolvedFilePath__c"
+    }
+  ],
+  "preProcessingConfigurations": [],
+  "postProcessingConfigurations": [],
+  "transformConfigurations": [],
+  "chunkingConfiguration": {
+    "fileLevelConfiguration": {
+      "perFileExtensions": [
+        {
+          "fileExtension": "docx",
+          "config": {
+            "id": "custom_code",
+            "userValues": [
+              { "id": "function_name", "value": "<code_extension_function_name>" }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "pdf",
+          "config": {
+            "id": "custom_code",
+            "userValues": [
+              { "id": "function_name", "value": "<code_extension_function_name>" }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "txt",
+          "config": {
+            "id": "custom_code",
+            "userValues": [
+              { "id": "function_name", "value": "<code_extension_function_name>" }
+            ]
+          },
+          "decorators": []
+        },
+        {
+          "fileExtension": "md",
+          "config": {
+            "id": "custom_code",
+            "userValues": [
+              { "id": "function_name", "value": "<code_extension_function_name>" }
+            ]
+          },
+          "decorators": []
+        }
+      ]
+    }
+  },
+  "vectorEmbedding": {
+    "vectorEmbeddingRelatedFields": [
+      {
+        "relatedDmoDeveloperName": "<UDMO>__dlm",
+        "relatedDmoFieldDeveloperName": "FilePath__c",
+        "relationships": []
+      }
+    ]
+  },
+  "vectorEmbeddingConfiguration": {
+    "embeddingModel": {
+      "id": "multilingual-e5-large",
+      "userValues": [
+        { "id": "dimension", "value": "1024" },
+        { "id": "max_token_limit", "value": "512" }
+      ]
+    },
+    "index": {
+      "id": "HNSW",
+      "userValues": [
+        { "id": "hnswEfConstruction", "value": "2000" },
+        { "id": "M", "value": "64" }
+      ]
+    },
+    "similarityMetric": "COSINE"
+  }
+}

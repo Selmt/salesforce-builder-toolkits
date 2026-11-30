@@ -1,0 +1,33 @@
+{
+  "_comment": "POST /services/data/v66.0/ssot/data-streams?dataspace=default for a CRM object (see runbook/connect-api-catalog.md section 8). recordModifiedFieldName is required for UPSERT (else 'Index 0 out of bounds for length 0'). For an Engagement category add eventDateTimeFieldName (an immutable date such as CreatedDate) inside dataLakeObjectInfo. Read category from the source; it cannot be changed later. Take sourceFields from POST /ssot/connections/{id}/objects/{Object}/fields with body {}; the CRM connector catalogue is not the DLO vocabulary. sourceFields entries take only name, dataType and format (a label is refused); DateTime needs the format shown. fullRefreshIntervalDays 7 was refused on a CRM stream in Oct 2026; NONE worked. DLO field names: '__' collapses to '_' (STR_Brand__c lands as STR_Brand_c). Never include KQ_*, cdp_sys_*, DataSource, DataSourceObject, InternalOrganization, SfdcOrganizationId. Run the stream afterwards with POST /ssot/data-streams/{name}/actions/run. Remove keys starting with _.",
+  "name": "Contact_Home",
+  "label": "Contact Home",
+  "datastreamType": "SFDC",
+  "connectorInfo": {
+    "connectorType": "SalesforceDotCom",
+    "connectorDetails": { "name": "<CRM_CONNECTION_NAME>", "sourceObject": "Contact" }
+  },
+  "refreshConfig": {
+    "refreshMode": "UPSERT",
+    "fullRefreshIntervalDays": "NONE",
+    "frequency": { "frequencyType": "BATCH" }
+  },
+  "sourceFields": [
+    { "name": "Id", "dataType": "<catalogue type from the fields call>" },
+    { "name": "Email", "dataType": "<catalogue type from the fields call>" },
+    { "name": "SystemModstamp", "dataType": "DateTime", "format": "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'" }
+  ],
+  "mappings": [],
+  "dataLakeObjectInfo": {
+    "name": "Contact_Home__dll",
+    "label": "Contact Home",
+    "category": "Profile",
+    "dataspaceInfo": [ { "name": "default" } ],
+    "recordModifiedFieldName": "SystemModstamp",
+    "dataLakeFieldInputRepresentations": [
+      { "name": "Id", "label": "Contact ID", "dataType": "Text", "isPrimaryKey": true },
+      { "name": "Email", "label": "Email", "dataType": "Email", "isPrimaryKey": false },
+      { "name": "SystemModstamp", "label": "System Modstamp", "dataType": "DateTime", "isPrimaryKey": false }
+    ]
+  }
+}

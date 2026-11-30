@@ -1,0 +1,35 @@
+{
+  "_comment": "POST /services/data/v66.0/ssot/data-streams. Recreates an uploaded-file stream over a file that is already uploaded (see runbook/uploaded-file-streams.md). Copy parentDirectory, importDirectory and fileName from GET /ssot/data-streams/<old>.advancedAttributes. Columns from the old dataLakeObjectInfo.fields without KQ_*, DataSource, DataSourceObject, InternalOrganization, cdp_sys_SourceVersion. Remove keys starting with _.",
+  "name": "<New_Stream>",
+  "label": "<New_Stream>",
+  "datastreamType": "CONNECTORSFRAMEWORK",
+  "connectorInfo": {"connectorType": "DataConnector", "connectorDetails": {"name": "UploadedFiles"}},
+  "sourceFields": [
+    {"name": "<Key_Column>", "dataType": "Text"},
+    {"name": "<Number_Column>", "dataType": "Number"}
+  ],
+  "dataLakeObjectInfo": {
+    "name": "<New_Stream>__dll",
+    "label": "<New_Stream>",
+    "category": "Other",
+    "dataspaceInfo": [{"name": "default"}],
+    "dataLakeFieldInputRepresentations": [
+      {"name": "<Key_Column>", "label": "<Key_Column>", "dataType": "Text", "isPrimaryKey": true},
+      {"name": "<Number_Column>", "label": "<Number_Column>", "dataType": "Number", "isPrimaryKey": false}
+    ]
+  },
+  "mappings": [
+    {"sourceFieldLabel": "<Key_Column>", "targetFieldName": "<Key_Column>"},
+    {"sourceFieldLabel": "<Number_Column>", "targetFieldName": "<Number_Column>"}
+  ],
+  "refreshConfig": {"refreshMode": "TOTAL_REPLACE", "frequency": {"frequencyType": "None"}},
+  "advancedAttributes": {
+    "fileName": "<file>.csv",
+    "fileType": "CSV",
+    "areHeadersIncludedInFile": true,
+    "delimiter": ",",
+    "parentDirectory": "<copied from the old stream>",
+    "importDirectory": "<copied from the old stream>",
+    "driveLibraryId": null
+  }
+}

@@ -1,0 +1,138 @@
+{
+ "name": "Account_Contact_Context",
+ "label": "Account Contact Context",
+ "description": "Account x person context for MC Next landing pages; root key is the FlatKey MC Next puts in the click token.",
+ "dataspaceName": "default",
+ "primaryObjectName": "Unified_AccountContact__dlm",
+ "type": "NONE",
+ "fullRefreshConfig": {
+  "schedule": {
+   "frequency": 1,
+   "timeGranularity": "Day"
+  }
+ },
+ "incrementalRefreshConfig": {
+  "enabled": true
+ },
+ "sourceObject": {
+  "name": "Unified_AccountContact__dlm",
+  "label": "Unified Account Contact",
+  "type": "STANDARD",
+  "jsonPath": "$",
+  "path": [],
+  "fields": [
+   {
+    "sourceFieldName": "FlatKey__c",
+    "dataType": "Text",
+    "isKeyColumn": true,
+    "isDGRootKeyField": false,
+    "isProjected": true,
+    "usageTag": "NONE"
+   },
+   {
+    "sourceFieldName": "EmailAddress__c",
+    "dataType": "Text",
+    "isKeyColumn": false,
+    "isDGRootKeyField": false,
+    "isProjected": true,
+    "usageTag": "NONE"
+   },
+   {
+    "sourceFieldName": "UnifiedAccountId__c",
+    "dataType": "Text",
+    "isKeyColumn": false,
+    "isDGRootKeyField": false,
+    "isProjected": true,
+    "usageTag": "NONE"
+   },
+   {
+    "sourceFieldName": "UnifiedIndividualId__c",
+    "dataType": "Text",
+    "isKeyColumn": false,
+    "isDGRootKeyField": false,
+    "isProjected": true,
+    "usageTag": "NONE"
+   },
+   {
+    "sourceFieldName": "IndividualId__c",
+    "dataType": "Text",
+    "isKeyColumn": false,
+    "isDGRootKeyField": false,
+    "isProjected": true,
+    "usageTag": "NONE"
+   }
+  ],
+  "relatedObjects": [
+   {
+    "name": "UnifiedssotAccount{ACCOUNT_RULESET}__dlm",
+    "label": "Unified Account {ACCOUNT_RULESET}",
+    "type": "DERIVED",
+    "jsonPath": "$.UnifiedssotAccount{ACCOUNT_RULESET}__dlm",
+    "path": [
+     {
+      "parentFieldName": "UnifiedAccountId__c",
+      "fieldName": "ssot__Id__c"
+     }
+    ],
+    "fields": [
+     {
+      "sourceFieldName": "ssot__Id__c",
+      "dataType": "Text",
+      "isKeyColumn": true,
+      "isDGRootKeyField": false,
+      "isProjected": true,
+      "usageTag": "NONE"
+     },
+     {
+      "sourceFieldName": "ssot__Name__c",
+      "dataType": "Text",
+      "isKeyColumn": false,
+      "isDGRootKeyField": false,
+      "isProjected": true,
+      "usageTag": "NONE"
+     }
+    ],
+    "relatedObjects": []
+   },
+   {
+    "name": "ssot__Individual__dlm",
+    "label": "Individual",
+    "type": "STANDARD",
+    "jsonPath": "$.ssot__Individual__dlm",
+    "path": [
+     {
+      "parentFieldName": "IndividualId__c",
+      "fieldName": "ssot__Id__c"
+     }
+    ],
+    "fields": [
+     {
+      "sourceFieldName": "ssot__Id__c",
+      "dataType": "Text",
+      "isKeyColumn": true,
+      "isDGRootKeyField": false,
+      "isProjected": true,
+      "usageTag": "NONE"
+     },
+     {
+      "sourceFieldName": "ssot__FirstName__c",
+      "dataType": "Text",
+      "isKeyColumn": false,
+      "isDGRootKeyField": false,
+      "isProjected": true,
+      "usageTag": "NONE"
+     },
+     {
+      "sourceFieldName": "ssot__LastName__c",
+      "dataType": "Text",
+      "isKeyColumn": false,
+      "isDGRootKeyField": false,
+      "isProjected": true,
+      "usageTag": "NONE"
+     }
+    ],
+    "relatedObjects": []
+   }
+  ]
+ }
+}

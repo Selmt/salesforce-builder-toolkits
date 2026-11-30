@@ -1,0 +1,185 @@
+{
+ "id": "2",
+ "apiName": "ZZ_Discovery_Do_Not_Save",
+ "label": "ZZ Discovery Do Not Save",
+ "description": "",
+ "authLevel": "INTERNAL",
+ "replicated": false,
+ "syncToSpecificOrgs": false,
+ "targetOrgConnectionIds": [],
+ "createdBy": null,
+ "createdDate": null,
+ "lastModifiedBy": null,
+ "lastModifiedDate": null,
+ "systemModStamp": null,
+ "rules": [
+  {
+   "id": "5",
+   "parentId": "2",
+   "label": "Rule 1",
+   "apiName": "ZZ_Discovery_Do_Not_Save_Rule_1",
+   "category": "Record",
+   "consumer": "DataCloud",
+   "enforcementRuleEffect": "Permit",
+   "actions": [
+    "Read"
+   ],
+   "resourceScope": "Record",
+   "resourceDomains": [
+    {
+     "id": "13",
+     "parentId": "5",
+     "resourceDomainId": "<DMO_ssot__Case>",
+     "targetObject": {
+      "targetObjectType": "DMO",
+      "id": "<DMO_ssot__Case>",
+      "assignmentId": "<DMO_ssot__Case>",
+      "apiName": "ssot__Case__dlm",
+      "dataSpaceApiName": "default",
+      "label": "Case",
+      "dataSpaceLabel": "default",
+      "fieldCount": "64",
+      "isRemoteObject": false
+     }
+    }
+   ],
+   "principalScope": "Any",
+   "whenClauseConjunction": "Custom",
+   "whenClauseCustomConjunction": {
+    "op": "AND",
+    "params": [
+     {
+      "op": "OR",
+      "params": [
+       "12",
+       "15"
+      ]
+     }
+    ]
+   },
+   "unlessClauseConjunction": "And",
+   "unlessClauseCustomConjunction": null,
+   "conditions": [
+    {
+     "id": "12",
+     "parentId": "5",
+     "clause": "When",
+     "principalPath": null,
+     "resourcePath": "RECORDFIELD",
+     "contextPath": null,
+     "operator": "HIERARCHICALLY_ABOVE",
+     "valueDomain": {
+      "targetObjectType": "DMO",
+      "targetObjectPsedId": "<DMO_ssot__Case>",
+      "targetObjectApiName": "ssot__Case__dlm",
+      "targetObjectLabel": "Case",
+      "targetObjectFieldCfdId": "<FIELD_ssot__Case.ssot__AssignedUserId>",
+      "targetObjectFieldApiName": "ssot__AssignedUserId__c",
+      "targetObjectFieldLabel": "Assigned User",
+      "targetObjectFieldDataType": "Text"
+     },
+     "valueResourcePath": null,
+     "valuePrincipalPath": null,
+     "valueContextPath": null,
+     "principalExpression": null,
+     "values": [
+      {
+       "id": "14",
+       "parentId": "12",
+       "apiName": null,
+       "label": null,
+       "value": "<HIERARCHY_ID_1>",
+       "valueString": null
+      }
+     ]
+    },
+    {
+     "id": "26",
+     "parentId": "15",
+     "clause": "When",
+     "contextPath": null,
+     "principalPath": null,
+     "resourcePath": "RECORDFIELD",
+     "operator": "EQUALS",
+     "resourceAlias": "UT",
+     "valueDomain": {
+      "targetObjectType": "DMO",
+      "targetObjectPsedId": "<DMO_ssot__UserSalesTerritory>",
+      "targetObjectApiName": "ssot__UserSalesTerritory__dlm",
+      "targetObjectLabel": "User Sales Territory",
+      "targetObjectAlias": "UT",
+      "targetObjectFieldCfdId": "<FIELD_ssot__UserSalesTerritory.ssot__UserId>",
+      "targetObjectFieldApiName": "ssot__UserId__c",
+      "targetObjectFieldLabel": "User",
+      "targetObjectFieldDataType": "Text"
+     },
+     "valueResourcePath": null,
+     "valuePrincipalPath": "USER_ID",
+     "valueContextPath": null,
+     "values": []
+    },
+    {
+     "id": "15",
+     "parentId": "5",
+     "clause": "When",
+     "principalPath": null,
+     "contextPath": null,
+     "resourcePath": "EXPRESSION",
+     "operator": "EXISTS",
+     "resourceAlias": null,
+     "resourceExpression": {
+      "type": "PROJECTION",
+      "version": 1,
+      "select": [
+       {
+        "join": "<DMO_Account_Territory>",
+        "predicates": [
+         {
+          "attribute": "<FIELD_Account_Territory.AccountId>",
+          "on": "resource.<FIELD_ssot__Case.ssot__AccountId>",
+          "comparator": "EQUALS"
+         }
+        ],
+        "alias": "AT"
+       },
+       {
+        "join": "<DMO_Territory_Ancestor>",
+        "predicates": [
+         {
+          "attribute": "<FIELD_Territory_Ancestor.TerritoryId>",
+          "on": "AT.<FIELD_Account_Territory.Territory2Id>",
+          "comparator": "EQUALS"
+         }
+        ],
+        "alias": "TA"
+       },
+       {
+        "join": "<DMO_ssot__UserSalesTerritory>",
+        "predicates": [
+         {
+          "attribute": "<FIELD_ssot__UserSalesTerritory.ssot__SalesTerritoryId>",
+          "on": "TA.<FIELD_Territory_Ancestor.AncestorTerritoryId>",
+          "comparator": "EQUALS"
+         }
+        ],
+        "alias": "UT"
+       }
+      ]
+     },
+     "whereClauseConjunction": {
+      "op": "AND",
+      "params": [
+       "26"
+      ]
+     },
+     "valueDomain": null,
+     "valueResourcePath": null,
+     "valuePrincipalPath": null,
+     "valueContextPath": null,
+     "values": null
+    }
+   ],
+   "dataSpaceApiNames": null
+  }
+ ]
+}

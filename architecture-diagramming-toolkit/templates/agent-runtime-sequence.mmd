@@ -1,0 +1,26 @@
+---
+title: "<Agent> – runtime for '<scenario>' (Level 3) | Audience: developers | <YYYY-MM-DD>"
+---
+%% UML sequence: solid arrow = call, dashed = return. Fragments: alt / opt / loop / par.
+sequenceDiagram
+    actor U as User
+    participant Ch as Channel
+    participant A as Reasoning engine
+    participant Act as Action (Apex / Flow)
+    participant T as Trust Layer
+    participant L as LLM
+    U->>Ch: <question>
+    Ch->>A: request + context
+    Note over A: route to <subagent / topic>
+    A->>Act: run <action>
+    Act-->>A: result
+    A->>T: grounded prompt
+    T->>L: masked prompt
+    L-->>T: response
+    T-->>A: checked response
+    alt in scope
+        A->>Ch: answer
+    else out of scope
+        A->>Ch: decline / hand off
+    end
+    Ch->>U: reply

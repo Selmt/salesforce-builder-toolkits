@@ -1,0 +1,6 @@
+{
+  "agentEnabled": true,
+  "description": "{{Under 255 raw characters: what the model answers, main measures and breakdowns}}",
+  "businessPreferences": "PURPOSE: {{...}}\nGRAIN & JOINS: {{...}}\nKEY DEFINITIONS: {{...}}\nSYNONYMS: {{...}}\nDATA CAVEATS: {{...}}\nPREFERRED MEASURES: {{...}}",
+  "categories": []
+}

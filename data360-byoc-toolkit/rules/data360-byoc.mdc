@@ -1,0 +1,69 @@
+---
+description: How to build, deploy, run and troubleshoot a Data 360 (Data Cloud) Code Extension (BYOC) — the one-to-one decision-facts pattern that fixes the CI "missing-zero" problem, headless REST provisioning, and the managed-runtime gotchas that fail on-platform but pass local tests. Use whenever writing .agent-less PySpark Code Extensions, config.json for DMO-to-DMO transforms, or provisioning ssot/data-transforms.
+globs:
+alwaysApply: false
+---
+
+# Data 360 BYOC (Code Extension) — build & deploy
+
+Full runbook (pattern, headless REST recipe, examples): `DATA360_BYOC_RUNBOOK.md`
+— update this line to wherever you put the `runbook/` folder from this bundle.
+Toolchain in `SETUP.md`. Read the runbook before building.
+
+## The problem this solves
+Downstream decisions (MCN flow splits, segments) that AND conditions across
+several one-to-many datasets fail when a category child row is absent — the filter
+reads "row not found", not `count = 0`. CIs cannot emit an explicit zero for an
+absent value. Fix: a Code Extension materializes a **one-to-one profile-extension
+DMO** with explicit zeros, one row per universe member.
+
+## Managed-runtime non-negotiables (these pass local tests, then fail on-platform)
+- **Never `spark.conf.set` server-controlled props** (`spark.sql.session.timeZone`
+  → `PERMISSION_DENIED`, whole job fails). Runtime is already UTC.
+- **Embed rules/config as an in-module constant** with a JSON fallback; bundled
+  `files/` are not reliably staged (`find_file_path` → `FileNotFoundError`). Unit
+  test that embedded == JSON.
+- **`rm -rf payload/__pycache__` before zipping.**
+- **No Python UDFs.** Spark-native only.
+
+## Config (DMO-to-DMO): author config.json by hand, `scan` is not authoritative
+- read/write DMO permissions, full output schema, explicit dataspace.
+- PK field MUST set `keyQualifierFieldName` → **another real, throwaway field**
+  (else `INVALID_INPUT: keyQualifierName cannot be null`). That field becomes
+  `System`; never point it at the Unified Individual FK (must stay `Transform` to
+  be a relationship source). Pattern: PK = the one-to-one id, qualified by a
+  duplicate id column.
+- Read DLOs→DLOs OR DMOs→DMOs, never mixed; same dataspace in/out.
+
+## Headless REST provisioning (`/services/data/vXX.0/ssot/`)
+1. Upload code once: `datacustomcode deploy` (409 on re-deploy = already up).
+2. `POST ssot/data-transforms` (type BATCH, DCSQL manifest with nodes/sources,
+   `macros.macro.byoc.arguments[0].name=<CE>`, full `outputDataObjects` schema).
+   The server provisions the transform-type DMO. **Do not** pre-create the DMO
+   (`External data lake objects can't be used as output objects`).
+3. Valid POST **blocks minutes / may 500 but commits** — poll `GET
+   data-transforms/<name>` + `data-model-objects/<dmo>`, do NOT re-POST (`API
+   name already exists`). Fast 4xx = schema bug.
+4. Wait `PROCESSING → ACTIVE` (no `activate` verb). `actions/run` else "inactive".
+5. `POST data-model-objects/<dmo>/relationships` (OneToOne to Unified Individual
+   on the FK) → `POST data-transforms/<name>/actions/run`.
+6. `lastRunStatus` is cached — POST `actions/refresh-status` before GET.
+
+## Updating code = full teardown (no in-place update)
+`DELETE data-transforms/<name>` → `DELETE data-model-objects/<dmo>` → `DELETE
+data-custom-code/<name>` → re-upload → recreate → relate → run. Each delete ~1
+min; poll GET until 404. Keep idempotent.
+
+## Diagnosing runs
+`lastRunErrorMessage` generic. Python tracebacks → `DataCustomCodeLogs__dll`
+(lags 10–60 min). Platform write errors → Data Cloud platform logs (support can pull these), not that
+DLO. `OVERWRITE` publishes only at end — empty target mid-run means nothing; a
+dead run looks slow, so cancel+bisect rather than wait.
+
+## Toolchain: Python 3.11 only, JDK 17, Docker running, pipreqs. Confirm org from
+`.sf/config.json` before any write. Promote to prod through a controlled path, never
+direct; a data kit with a Code-Extension-backed transform fails, so POST that
+transform JSON by REST (2026-09-03:).
+Official API docs: "Data Custom Code" in the Connect REST guide (2026-10-16:).
+Limits: Script ≤12 h, Function ≤5 min; Code Extension can't be disabled once on
+(2026-10-12:).

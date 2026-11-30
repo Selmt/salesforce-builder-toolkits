@@ -1,0 +1,12 @@
+{
+  "relationships": [
+    {
+      "sourceObjectName": "<UDMO>__dlm",
+      "sourceFieldName": "FilePath__c",
+      "targetObjectName": "<Metadata_DMO>__dlm",
+      "targetFieldName": "FilePath__c",
+      "cardinality": "OneToOne",
+      "relationshipOwner": "DataCloud"
+    }
+  ]
+}

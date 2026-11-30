@@ -1,0 +1,12 @@
+{
+  "_comment": "POST /services/data/v66.0/ssot/data-transforms for a SQL (STREAMING) transform (see runbook/connect-api-catalog.md section 9). Copy from GET /ssot/data-transforms/{name}?filterGroup=Big (without filterGroup=Big there is no expression). HTML-decode the expression. Every __dll the SQL names must already read back in the target. Copy only creationType CUSTOM transforms. A BATCH transform sends definition {type: STL, version, nodes} instead; a read with no definition.type is a graphical transform and cannot be deployed over the API. Remove keys starting with _.",
+  "name": "Normalize_Contact_Email",
+  "label": "Normalize Contact Email",
+  "type": "STREAMING",
+  "definition": {
+    "type": "SQL",
+    "version": "<definition.version from the source read>",
+    "expression": "SELECT Id__c, LOWER(TRIM(Email__c)) AS Normalized_Email__c FROM Contact_Home__dll WHERE Email__c IS NOT NULL",
+    "targetDlo": "Normalized_Contact_Email__dll"
+  }
+}

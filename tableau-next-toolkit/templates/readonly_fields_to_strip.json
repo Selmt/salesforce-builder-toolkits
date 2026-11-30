@@ -1,0 +1,16 @@
+{
+  "dashboard": {
+    "topLevel": ["createdBy", "createdDate", "lastModifiedBy", "lastModifiedDate", "id", "url", "permissions", "customViews"],
+    "insideEveryWidgetSource": ["label", "type"],
+    "mustKeep": ["widgets (non-null map, may be {})", "layouts[].pages[].widgets", "layouts[].style", "workspaceIdOrApiName"]
+  },
+  "visualization": {
+    "topLevel": ["createdBy", "createdDate", "lastModifiedBy", "lastModifiedDate", "id", "url", "permissions", "sourceVersion", "workspaceIdOrApiName"],
+    "nested": ["dataSource.id", "dataSource.url", "fields.<key>.id", "view.id", "view.url", "view.isOriginal"],
+    "mustKeep": ["workspace {name, label} (not workspaceIdOrApiName)", "dataSource {name, label, type}", "fields", "visualSpecification", "view"]
+  },
+  "postBodies": {
+    "remove": ["any \"type\" whose value ends in InputRepresentation (left over from copied GET bodies or old generators)"],
+    "keep": ["real discriminators such as \"visualization\", \"metric\", \"text\", \"filter\", \"SemanticModel\""]
+  }
+}

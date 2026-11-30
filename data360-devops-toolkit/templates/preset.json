@@ -1,0 +1,13 @@
+{
+  "description": "Ticket <TICKET-ID>: redeploy the engagement score CI and the four segments that filter on it, plus the consent transform. List-only: dependencies are compared, never written. Deliberately out of scope: the drifted standard DMO mappings the crawl reports.",
+  "only_listed": true,
+  "roots": [
+    "ci:Account_Engagement_Score__cio",
+    "segment:Engaged_Account_Contacts_A",
+    "segment:Engaged_Account_Contacts_B",
+    "segment:Engaged_Account_Contacts_C",
+    "segment:Engaged_Account_Contacts_D",
+    "transform:Consent_Rollup_Transform"
+  ],
+  "not_migrated": {}
+}

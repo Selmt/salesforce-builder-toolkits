@@ -1,0 +1,14 @@
+{
+  "transcripts_root": "~/.cursor/projects",
+  "project_prefix": "Users-<you>-cursor-projects-",
+  "exclude_projects": ["empty-window"],
+  "clients": [
+    ["^<CustomerA>", "<Customer A>"],
+    ["^(<CustomerB>|<CustomerB-subproject>)", "<Customer B>"],
+    ["^(Time-Tracking|Toolkits)", "Internal"]
+  ],
+  "returns_note": "Optional. Deal value per client in USD, e.g. from the opportunities linked to your engagement cases in your CRM.",
+  "returns": {
+    "<Customer A>": {"closed_won_usd": 0, "open_pipeline_usd": 0}
+  }
+}

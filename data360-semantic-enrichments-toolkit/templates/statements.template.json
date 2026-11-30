@@ -1,0 +1,27 @@
+{
+  "version": "YYYY-MM-DD-v1",
+  "object": "<Object>__dlm",
+  "statements": [
+    {
+      "statement": "<Object>__dlm has one row per <grain>. Count <entities> with COUNT(DISTINCT <Key>__c); never use COUNT(*) as a number of <entities>.",
+      "always_include": true,
+      "lookup_summaries": [],
+      "scope": "public.<Object>__dlm",
+      "labels": ["<tag>"]
+    },
+    {
+      "statement": "<Topic rule: exact fields, filter values and formula, with the reason>.",
+      "always_include": false,
+      "lookup_summaries": ["<word users type>", "<synonym>", "<abbreviation>"],
+      "scope": "public.<Object>__dlm",
+      "labels": ["<tag>"]
+    },
+    {
+      "statement": "<Field>__c values: <exact, case-sensitive list>. <What each group means>.",
+      "always_include": false,
+      "lookup_summaries": ["<field topic>", "<value>"],
+      "scope": "public.<Object>__dlm.<Field>__c",
+      "labels": ["<tag>"]
+    }
+  ]
+}
