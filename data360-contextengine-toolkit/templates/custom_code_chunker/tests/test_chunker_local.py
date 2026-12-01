@@ -125,6 +125,38 @@ check("6 long section split with question repeated", len(out) > 1 and all(o.star
 out = run([P("Just a narrative paragraph."), P("Another one.")])
 check("7 plain narrative kept", len(out) == 1 and "Another one." in out[0], out)
 
+# 9. REGRESSION (sandbox, Dec 2026): repeated page header tagged as heading must not switch the
+#    document into heading-only mode; questions are plain paragraphs ending in '?'
+def PH(text):
+    return El(text, Meta(type="page_header"))
+
+
+els = [PH("Security knowledge base | Frequently asked questions"), P("Suspicious emails?"), P("Do not click."),
+       PH("Security knowledge base | Frequently asked questions"), P("Who do I call?"), P("Security."),
+       P("Can I use a USB stick?"), P("No.")]
+out = run(els)
+check("9 page header ignored, questions still split", len(out) == 3 and out[0].startswith("Suspicious emails?")
+      and not any("Security knowledge base" in o for o in out), out)
+
+# 9b. one stray heading (document title typed as heading) while questions are untagged -> question-line mode
+els = [H("Employee FAQ", 1), P("How do I reset?"), P("Portal."), P("Who do I call?"), P("Security.")]
+out = run(els)
+check("9b stray heading does not swallow untagged questions (becomes category)", len(out) == 2
+      and out[0].startswith("Employee FAQ > How do I reset?") and "Who do I call?" in out[1], out)
+
+# 10. REGRESSION: bullet questions inside an answer are content, not boundaries or categories
+els = [H("How do I assess a suspicious email?"), P("Ask yourself:"), P("\u00b7       Did you click a link?"),
+       P("\u00b7       Do we have an agreement with this company?"), P("Then report it."),
+       H("Next question?"), P("Answer.")]
+out = run(els)
+check("10 bullet questions stay in the answer", len(out) == 2 and "Did you click a link?" in out[0]
+      and ">" not in out[0].split("\n")[0], out)
+els = [P("How do I assess it?"), P("\u00b7       Did you click a link?"), P("\u00b7       Do we have an agreement?"),
+       P("Report it."), P("Who do I call?"), P("Security.")]
+out = run(els)
+check("10b bullet questions in question-line mode", len(out) == 2 and out[0].startswith("How do I assess it?")
+      and "Do we have an agreement?" in out[0], out)
+
 # 8. empty input
 check("8 empty input", run([]) == [])
 

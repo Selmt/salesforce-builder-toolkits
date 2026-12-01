@@ -1,5 +1,5 @@
 """
-Data 360 Custom Code Extension — Heading / FAQ Q&A Chunker (`faq_h2_chunker`) v1.1
+Data 360 Custom Code Extension — Heading / FAQ Q&A Chunker (`faq_h2_chunker`) v1.2
 ==================================================================================
 
 Purpose
@@ -86,9 +86,20 @@ def _meta_type(metadata) -> str:
     return str(getattr(raw, "value", raw) or "").strip().lower()
 
 
+NOISE_TYPE_KEYWORDS = ("page_header", "page-header", "pageheader", "page_footer", "page-footer",
+                       "pagefooter", "footer", "footnote", "page_number")
+BULLET_RE = re.compile(r"^\s*([\u00b7\u2022\u25cf\u25aa\u2023\-\*\u2013]|\d{1,2}[.)])\s+")
+
+
+def _is_noise_metadata(metadata) -> bool:
+    """Repeated page furniture (page header/footer, page numbers): never content, never a heading."""
+    el_type = _meta_type(metadata)
+    return any(k in el_type for k in NOISE_TYPE_KEYWORDS)
+
+
 def _is_heading_metadata(metadata) -> bool:
-    """True if Docling tagged this element as a heading (not a document title)."""
-    if not metadata:
+    """True if Docling tagged this element as a heading (not a title, not page furniture)."""
+    if not metadata or _is_noise_metadata(metadata):
         return False
     el_type = _meta_type(metadata)
     if "title" not in el_type and any(k in el_type for k in ("heading", "header")):
@@ -117,6 +128,8 @@ def _heading_level(metadata, text: str) -> Optional[int]:
 def _is_plain_question(paragraph: str) -> bool:
     """Fallback rule for documents without heading metadata: short paragraph ending in '?'."""
     s = paragraph.strip()
+    if BULLET_RE.match(s):  # list items ("· Did you click a link?") are answer content
+        return False
     return bool(s) and "\n" not in s and len(s) <= MAX_QUESTION_CHARS and s.endswith("?")
 
 
@@ -173,7 +186,7 @@ def _prepend_prefix(metadata) -> str:
 _Para = Tuple[str, object, bool, Optional[int]]
 
 
-def _flatten(request) -> Tuple[List[_Para], bool]:
+def _flatten(request, type_counts=None) -> Tuple[List[_Para], bool]:
     """Turn parser elements into cleaned paragraphs; report whether headings exist."""
     paras: List[_Para] = []
     has_heading_meta = False
@@ -182,6 +195,11 @@ def _flatten(request) -> Tuple[List[_Para], bool]:
         if not raw:
             continue
         meta = doc.metadata
+        if type_counts is not None:
+            key = _meta_type(meta) or "none"
+            type_counts[key] = type_counts.get(key, 0) + 1
+        if _is_noise_metadata(meta):
+            continue
         parts = [p.strip() for p in re.split(r"\n\s*\n+", raw) if p.strip()]
         # Heading metadata describes the whole element; trust it only for one-paragraph elements.
         element_is_heading = len(parts) == 1 and _is_heading_metadata(meta)
@@ -195,6 +213,21 @@ def _flatten(request) -> Tuple[List[_Para], bool]:
             text = MD_HEADING_RE.sub("", part) if md else part
             paras.append((text, meta, is_heading, level))
     return paras, has_heading_meta
+
+
+def _choose_heading_mode(paras: List[_Para]) -> bool:
+    """Trust heading metadata only if it marks the questions.
+
+    If the document has standalone question lines ("...?"), at least half of them must be
+    tagged as headings. Otherwise the tags describe something else (title, page furniture,
+    a few categories) and the question-line rule is used as well.
+    """
+    if not any(p[2] for p in paras):
+        return False
+    questions = [p for p in paras if _is_plain_question(p[0])]
+    if not questions:
+        return True
+    return sum(1 for p in questions if p[2]) / len(questions) >= 0.5
 
 
 def _build_sections(paras: List[_Para], heading_mode: bool):
@@ -246,10 +279,14 @@ def function(
     """Entrypoint invoked by the Data 360 Search Index during custom chunking."""
     logger.info("faq_h2_chunker received %d input elements", len(request.input))
 
-    paras, has_heading_meta = _flatten(request)
-    sections, intro_text, intro_meta = _build_sections(paras, heading_mode=has_heading_meta)
-    logger.info("mode=%s sections=%d intro_chars=%d",
-                "headings" if has_heading_meta else "question-lines", len(sections), len(intro_text))
+    type_counts: dict = {}
+    paras, _ = _flatten(request, type_counts)
+    heading_mode = _choose_heading_mode(paras)
+    sections, intro_text, intro_meta = _build_sections(paras, heading_mode=heading_mode)
+    summary = "mode=%s sections=%d intro_chars=%d element_types=%s" % (
+        "headings" if heading_mode else "question-lines", len(sections), len(intro_text), type_counts)
+    logger.info(summary)
+    print("faq_h2_chunker 1.2 " + summary)  # print() lands in DataCustomCodeLogs__dll
 
     chunks: List[SearchIndexChunkingV1Output] = []
 

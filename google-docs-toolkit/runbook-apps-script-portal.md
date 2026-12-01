@@ -5,7 +5,7 @@ named people, without copying the documents anywhere else. Template: `templates/
 
 ## What it does
 
-`doGet()` lists the Google Docs in one Drive folder and shows each one as HTML (Drive export). The web app
+`doGet()` serves a single-page site (home page with cards by group, search, reader with sidebar and in-page contents, progress bar) over the Google Docs in one Drive folder. Docs are fetched as HTML through the Drive export, cleaned of Google styles and restyled; images are inlined with the viewer token. Edit `GROUPS` in `Code.gs` to group documents. The web app
 runs as the viewer (`USER_ACCESSING`), so Drive sharing stays the access control. Editing a doc updates the
 page; there is no publish step.
 
