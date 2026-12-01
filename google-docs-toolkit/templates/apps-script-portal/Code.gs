@@ -31,7 +31,7 @@ function getSite() {
     for (var i = 0; i < GROUPS.length; i++) { if (GROUPS[i].test.test(name)) { g = i; break; } }
     docs.push({
       id: f.getId(),
-      title: name.replace(/^CX Hub Knowledge Pilot\s*-\s*/i, '').replace(/^Sonova CX Hub\s*-\s*/i, ''),
+      title: name.replace(/^<PREFIX_TO_STRIP>\s*-\s*/i, ''), // optional: remove a common title prefix
       full: name,
       group: GROUPS[g].name,
       groupIndex: g,
