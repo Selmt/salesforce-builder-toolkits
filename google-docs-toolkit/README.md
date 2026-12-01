@@ -10,6 +10,7 @@ that doc afterwards without losing the user's changes.
 | `AGENT_INSTRUCTIONS.md` | The workflow to give an AI agent: source in Markdown, convert, import, verify, table of contents, in-place edits |
 | `GOTCHAS.md` | Every failure met so far, with the cause and the fix: spacing, line breaks, internal links, insert-text style inheritance, bullet nesting tabs, duplicate drafts |
 | `scripts/md_to_gdoc_html.py` | Markdown to inline-styled HTML that keeps paragraph spacing, heading sizes, shaded table headers and call-out boxes after import |
+| `runbook-apps-script-portal.md` | Serve a Drive folder of Google Docs as web pages with an Apps Script web app and `clasp` (template in `templates/apps-script-portal/`) |
 | `templates/client-doc-checklist.md` | What to check and remove before a document goes to a client |
 
 ## Quick start
@@ -35,3 +36,14 @@ Make later changes in place with `batch_update_doc`.
 A life-sciences customer's "AI use cases today and in future" client document (October 2026). The
 Markdown source lives in that customer's private project. It is not copied here because it is
 customer-specific.
+
+## Sharing with clients
+
+| Option | Who can open it | Effort | Note |
+|---|---|---|---|
+| Drive folder or Doc link | Named people with a Google account | None | Default |
+| Publish to the web (Doc) | Anyone with the link | One manual click per doc | Public; the domain admin can block it |
+| Google Sites | Named or public | Low, built by hand (no API tool) | Menu and embeds |
+| Apps Script portal | Named Google accounts, or own domain only | Low (see runbook) | Often limited to the own domain by admin policy |
+| Static host (GitHub Pages, Netlify, Vercel) | Public URL | Low, from Markdown | Needs security approval for customer content. A GitHub Pages project URL contains the repo name; a custom domain or a `<account>.github.io` site avoids it. A private repo needs a paid plan for Pages |
+| Experience Cloud site | Login for named clients | Higher | Stays inside the platform security boundary |

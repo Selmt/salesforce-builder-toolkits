@@ -49,3 +49,13 @@ Each item was hit while building a client document (October 2026).
   user the new link and say which older copy can be deleted.
 - A re-import loses anything the user changed by hand in the old copy, for example the table of
   contents.
+
+## Apps Script portal (2026-12-01)
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `clasp push`: "User has not enabled the Apps Script API" | The API is off per user | Turn it on at script.google.com/home/usersettings, wait a few minutes |
+| `clasp push`: "No credentials found" | No `clasp login` yet | `clasp login` in a terminal; it needs a browser |
+| `clasp create-deployment`: "ANYONE access has been disabled by your domain administrator" | The Workspace admin blocks web apps open to any Google account | Use `"access": "DOMAIN"` (own domain only) or host elsewhere for clients |
+| `clasp list-deployments` shows only `@HEAD` | No versioned deployment was created yet | `clasp create-deployment`; share the versioned id, not `@HEAD` |
+| `set_publish_settings` does not publish a Doc | The tool only handles Forms | "Publish to web" is a manual click in the Doc |

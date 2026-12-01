@@ -196,6 +196,8 @@ reference it from the search index:
 | `section_aware_chunking` (150 / 25) | 28 | Better granularity, but overlap bleed and 1 split Q&A |
 | `custom_code` (`templates/custom_code_chunker/entrypoint.py`) | **29 / 29** | Exact 1 Q&A per chunk, zero overlap bleed, ~80–88% smaller retrieval payload, #1 hit on all test queries |
 
+**v1.1 (Nov 2026, local tests):** unescapes HTML entities, uses heading metadata and drops the `?` rule when headings exist, keeps multi-paragraph answers with their question, prepends H1 category headings, keeps intro text of 120+ characters. Deployment, production move and rollback: `runbook/custom-code-chunker.md`.
+
 This pattern also applies when a customer currently maintains an external pre-chunking pipeline
 (e.g. Databricks / Python scripts) to preserve domain chunk boundaries: custom code chunking lets
 Data 360 keep the original files (so Enterprise Knowledge Content Viewer, page citations, and

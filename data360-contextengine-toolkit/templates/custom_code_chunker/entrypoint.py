@@ -1,39 +1,45 @@
 """
-Data 360 Custom Code Extension — Heading / FAQ Q&A Chunker
-==========================================================
+Data 360 Custom Code Extension — Heading / FAQ Q&A Chunker (`faq_h2_chunker`) v1.1
+==================================================================================
 
 Purpose
 -------
-Replaces Data 360's built-in `section_aware_chunking` (which packs multiple short
-FAQ Q&As or short sections together up to `max_tokens`) with strict 1-heading /
-1-Q&A-per-chunk splitting.
+Replaces Data 360's built-in `section_aware_chunking` (which packs several short
+FAQ Q&As or sections together up to `max_tokens`) with 1 heading / 1 Q&A per chunk.
 
 How it works
 ------------
-1. Data 360 parses each document (e.g. Google Doc / DOCX / PDF via Docling) and
-   invokes `function(request, runtime)` with a list of parsed elements (`request.input`).
-2. Each element is inspected for section boundaries:
-   - Docling heading metadata (`type` contains heading/header/title, or
-     `text_as_html` starts with `<h1>`–`<h3>`), OR
-   - A Markdown heading (`#`–`###`) or standalone FAQ question line (`?`).
-3. Elements between two boundaries are grouped into a single section (one Q&A
-   pair or one headed section), so sibling Q&As are never packed together.
-4. Short document titles / preambles before the first question are skipped to
-   avoid noisy title-only chunks (unless the document has no headings at all).
-5. Any single section that exceeds `MAX_SECTION_CHARS` (~450 tokens, safely
-   under `multilingual-e5-large`'s 512-token limit) is sub-split on natural
-   boundaries (paragraphs -> newlines -> sentences -> words) with small overlap.
-6. Prepend fields (e.g. document title) and source DMO citations (`page_number`,
-   `source_dmo_fields`) are preserved on every emitted chunk.
+1. Data 360 parses the document (Docling) and calls `function(request, runtime)`
+   with parsed elements in `request.input`.
+2. Every element is cleaned (`html.unescape`, up to twice, so `&amp;#39;` -> `'`)
+   and split into paragraphs on blank lines. Lines inside one paragraph (bullet
+   lists, numbered steps) stay together. So a multi-paragraph answer that arrives
+   as ONE element is never separated from its question.
+3. Section boundaries (one decision for the whole document):
+   - If Docling heading metadata exists anywhere in the document (type heading /
+     header / section_header, or `text_as_html` starting `<h1>`-`<h6>`), ONLY those
+     headings (and Markdown `#` lines) start a new section. The "?" rule is OFF,
+     so an answer line like "Not sure? Contact Security." can never split an answer.
+   - If the document carries no heading metadata (plain text / flat export), fall
+     back to short standalone paragraphs that END with "?".
+4. Category headings: a heading with no body before the next heading is a
+   category (e.g. an H1 "Passwords"). It is not emitted as a title-only chunk;
+   it is prepended to every Q&A below it ("Passwords > How do I reset it?").
+   Heading levels (h1-h6, `#`, `heading_2`) are used when known to close a category.
+5. Intro text before the first heading is kept as its own chunk when it has at
+   least `INTRO_MIN_CHARS` characters; shorter text (document title, banner) is
+   dropped. Same rule in every code path.
+6. A section longer than `MAX_SECTION_CHARS` (~450 tokens, below the 512-token cap
+   of multilingual-e5-large) is split on paragraph / sentence / word boundaries and
+   the question (with its category path) is repeated on every piece.
+7. Prepend fields and citations (`page_number`, `source_dmo_fields`) are carried
+   on every chunk.
 
-Deployment notes
-----------------
-- Feature type: `SearchIndexChunking` (Data 360 Code Extension Function)
-- Dependencies: Python standard library + `datacustomcode` SDK only (no extra
-  PyPI packages required in `requirements.txt`).
-- Wire into a Search Index via `templates/search_index_custom_code_chunker.json`.
+Deployment: see README.md next to this file.
+Dependencies: standard library + `datacustomcode` SDK only.
 """
 
+import html
 import logging
 import re
 from typing import List, Optional, Tuple
@@ -49,83 +55,85 @@ from datacustomcode.function.feature_types.chunking import (
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
 
-# Maximum characters per chunk (~450 tokens, keeping a safe margin below
-# multilingual-e5-large's 512-token context window) and overlap used ONLY when
-# an individual section/answer exceeds MAX_SECTION_CHARS.
+# ~450 tokens, safely below multilingual-e5-large's 512-token window.
 MAX_SECTION_CHARS = 1800
 OVERLAP_CHARS = 150
+# Intro text before the first heading is kept only if at least this long.
+INTRO_MIN_CHARS = 120
+# Fallback "?" rule (documents without heading metadata): max question length.
+MAX_QUESTION_CHARS = 160
+# Separator between category and question in the chunk text.
+CATEGORY_SEPARATOR = " > "
 
-# Patterns to identify HTML headings (from Docling metadata) and Markdown headings.
-HEADING_HTML_RE = re.compile(r"^\s*<h[1-3]\b", re.IGNORECASE)
-MD_HEADING_RE = re.compile(r"^\s*#{1,3}\s+")
+HEADING_HTML_RE = re.compile(r"^\s*<h([1-6])\b", re.IGNORECASE)
+MD_HEADING_RE = re.compile(r"^\s*(#{1,6})\s+")
+TYPE_LEVEL_RE = re.compile(r"(\d)")
+
+
+# --------------------------------------------------------------------------- helpers
+def _clean(text: str) -> str:
+    """Decode HTML entities, up to twice (handles double encoding like `&amp;#39;`)."""
+    for _ in range(2):
+        decoded = html.unescape(text)
+        if decoded == text:
+            break
+        text = decoded
+    return text.replace("\xa0", " ").strip()
+
+
+def _meta_type(metadata) -> str:
+    raw = getattr(metadata, "type", None) if metadata else None
+    return str(getattr(raw, "value", raw) or "").strip().lower()
 
 
 def _is_heading_metadata(metadata) -> bool:
-    """Return True if Docling tagged this element as a heading (h1-h3 / header / title)."""
+    """True if Docling tagged this element as a heading (not a document title)."""
     if not metadata:
         return False
-
-    # Check Docling's element type (handles both Enum values and plain strings).
-    raw_type = getattr(metadata, "type", None)
-    el_type = (getattr(raw_type, "value", raw_type) or "")
-    el_type = str(el_type).strip().lower()
-    if any(k in el_type for k in ("heading", "header", "title")):
+    el_type = _meta_type(metadata)
+    if "title" not in el_type and any(k in el_type for k in ("heading", "header")):
         return True
-
-    # Fallback: check HTML representation for <h1>, <h2>, <h3> tags.
     html_text = (getattr(metadata, "text_as_html", None) or "").strip()
-    if html_text and HEADING_HTML_RE.match(html_text):
-        return True
-
-    return False
+    return bool(HEADING_HTML_RE.match(html_text))
 
 
-def _is_question_line(line: str) -> bool:
-    """Return True if a short standalone line looks like a Markdown heading or FAQ question."""
-    s = line.strip()
-    if not s or len(s) > 160:
-        return False
-
-    # Markdown headings (#, ##, ###) always start a new section.
-    if MD_HEADING_RE.match(s):
-        return True
-
-    # Standard FAQ question ending with '?'.
-    if s.endswith("?"):
-        return True
-
-    # Question with trailing note, e.g. "Is it safe? (Updated)" — allow up to 2 periods
-    # (e.g. abbreviations/numbers) while filtering out long multi-sentence paragraphs.
-    if "?" in s and len(s) <= 140 and s.count(".") <= 2:
-        return True
-
-    return False
+def _is_title_metadata(metadata) -> bool:
+    return bool(metadata) and _meta_type(metadata) == "title"
 
 
-def _split_long_section(
-    text: str, max_chars: int = MAX_SECTION_CHARS, overlap: int = OVERLAP_CHARS
-) -> List[str]:
-    """Sub-split a single section ONLY if it exceeds the embedding token cap.
+def _heading_level(metadata, text: str) -> Optional[int]:
+    """Heading level 1-6 if it can be determined, else None."""
+    html_text = (getattr(metadata, "text_as_html", None) or "").strip() if metadata else ""
+    m = HEADING_HTML_RE.match(html_text)
+    if m:
+        return int(m.group(1))
+    m = MD_HEADING_RE.match(text)
+    if m:
+        return len(m.group(1))
+    m = TYPE_LEVEL_RE.search(_meta_type(metadata))
+    return int(m.group(1)) if m else None
 
-    Prefers splitting on paragraph breaks, then newlines, then sentence endings,
-    then word boundaries so answers are never cut mid-word.
-    """
+
+def _is_plain_question(paragraph: str) -> bool:
+    """Fallback rule for documents without heading metadata: short paragraph ending in '?'."""
+    s = paragraph.strip()
+    return bool(s) and "\n" not in s and len(s) <= MAX_QUESTION_CHARS and s.endswith("?")
+
+
+def _split_long_text(text: str, max_chars: int, overlap: int = OVERLAP_CHARS) -> List[str]:
+    """Split oversized text on paragraph -> line -> sentence -> word boundaries."""
     text = text.strip()
     if len(text) <= max_chars:
         return [text] if text else []
-
-    chunks: List[str] = []
+    pieces: List[str] = []
     start = 0
     while start < len(text):
         end = start + max_chars
         if end >= len(text):
             tail = text[start:].strip()
             if tail:
-                chunks.append(tail)
+                pieces.append(tail)
             break
-
-        # Search backwards inside the window for the cleanest break point
-        # (requiring it to be past 40% of max_chars to avoid tiny fragments).
         window = text[start:end]
         bp = None
         for sep in ("\n\n", "\n", ". ", "? ", "! ", " "):
@@ -135,19 +143,14 @@ def _split_long_section(
                 break
         if bp is None:
             bp = end
-
         piece = text[start:bp].strip()
         if piece:
-            chunks.append(piece)
-
-        # Advance with small overlap; guard against zero progress on very long tokens.
-        start = max(bp - overlap, start + 1)
-
-    return chunks
+            pieces.append(piece)
+        start = max(bp - overlap, start + 1)  # always make progress
+    return pieces
 
 
 def _extract_citations(metadata) -> dict:
-    """Carry forward source DMO fields and page number as chunk citations."""
     citations = {}
     if metadata and getattr(metadata, "source_dmo_fields", None):
         for key, value in metadata.source_dmo_fields.items():
@@ -159,152 +162,116 @@ def _extract_citations(metadata) -> dict:
 
 
 def _prepend_prefix(metadata) -> str:
-    """Build optional prepend header configured on the Search Index (e.g. document title)."""
     if not metadata or not getattr(metadata, "prepend", None):
         return ""
     parts = [str(p.value).strip() for p in metadata.prepend if getattr(p, "value", None)]
     return " | ".join(p for p in parts if p)
 
 
-def _split_block_by_questions_or_headings(text: str) -> List[str]:
-    """Split a single multi-paragraph text block into 1-Q&A / 1-heading sections.
+# --------------------------------------------------------------------------- core
+# A paragraph: (text, metadata, is_heading, level)
+_Para = Tuple[str, object, bool, Optional[int]]
 
-    Used when the upstream parser sends an entire document (or page) as a single
-    element containing double-newline-separated paragraphs instead of individual
-    heading/paragraph elements.
+
+def _flatten(request) -> Tuple[List[_Para], bool]:
+    """Turn parser elements into cleaned paragraphs; report whether headings exist."""
+    paras: List[_Para] = []
+    has_heading_meta = False
+    for doc in request.input:
+        raw = _clean(doc.text or "")
+        if not raw:
+            continue
+        meta = doc.metadata
+        parts = [p.strip() for p in re.split(r"\n\s*\n+", raw) if p.strip()]
+        # Heading metadata describes the whole element; trust it only for one-paragraph elements.
+        element_is_heading = len(parts) == 1 and _is_heading_metadata(meta)
+        if _is_title_metadata(meta) and len(parts) == 1:
+            continue  # document title: not a section, not an answer
+        for part in parts:
+            md = bool(MD_HEADING_RE.match(part)) and "\n" not in part
+            is_heading = element_is_heading or md
+            has_heading_meta = has_heading_meta or is_heading
+            level = _heading_level(meta if element_is_heading else None, part) if is_heading else None
+            text = MD_HEADING_RE.sub("", part) if md else part
+            paras.append((text, meta, is_heading, level))
+    return paras, has_heading_meta
+
+
+def _build_sections(paras: List[_Para], heading_mode: bool):
+    """Group paragraphs into sections. Returns (sections, intro_text, intro_meta).
+
+    section = dict(heading, body[list], meta, path[list of category headings])
     """
-    paragraphs = [p.strip() for p in re.split(r"\n\s*\n+", text) if p.strip()]
-    if not paragraphs:
-        return []
+    sections: List[dict] = []
+    intro: List[str] = []
+    intro_meta = None
+    categories: List[Tuple[Optional[int], str]] = []  # category stack (level, text)
+    cur: Optional[dict] = None
 
-    sections: List[str] = []
-    current: List[str] = []
-    preamble: List[str] = []
-    seen_heading = False
-
-    for para in paragraphs:
-        is_break = _is_question_line(para) or bool(MD_HEADING_RE.match(para))
-        if is_break:
-            # Flush the previous Q&A / section before starting the new one.
-            if current:
-                sections.append("\n\n".join(current))
-                current = []
-            seen_heading = True
-            current.append(para)
+    def close_current():
+        nonlocal cur
+        if cur is None:
+            return
+        if cur["body"]:
+            sections.append(cur)
         else:
-            if not seen_heading:
-                preamble.append(para)
-            else:
-                current.append(para)
+            # Heading with no body = category: becomes context for what follows.
+            lvl = cur["level"]
+            while categories and (lvl is None or categories[-1][0] is None or categories[-1][0] >= lvl):
+                categories.pop()
+            categories.append((lvl, cur["heading"]))
+        cur = None
 
-    if current:
-        sections.append("\n\n".join(current))
-
-    if not sections and preamble:
-        # Plain narrative document with no headings or questions — keep all content.
-        sections.append("\n\n".join(preamble))
-    elif preamble and sections:
-        # Drop short document titles/headers before the first Q&A (noise),
-        # but keep substantial introductory text (>250 chars) as its own chunk.
-        pre_text = "\n\n".join(preamble)
-        if len(pre_text) > 250:
-            sections.insert(0, pre_text)
-
-    return sections
+    for text, meta, is_heading, level in paras:
+        starts_section = is_heading if heading_mode else (is_heading or _is_plain_question(text))
+        if starts_section:
+            close_current()
+            if level is not None:  # a new heading closes deeper/equal categories
+                while categories and categories[-1][0] is not None and categories[-1][0] >= level:
+                    categories.pop()
+            cur = {"heading": text, "level": level, "body": [], "meta": meta,
+                   "path": [c[1] for c in categories]}
+        elif cur is None:
+            intro.append(text)
+            intro_meta = intro_meta or meta
+        else:
+            cur["body"].append(text)
+    close_current()
+    return sections, "\n\n".join(intro), intro_meta
 
 
 def function(
     request: SearchIndexChunkingV1Request, runtime: Runtime
 ) -> SearchIndexChunkingV1Response:
-    """Entrypoint invoked by Data 360 Search Index during custom chunking.
+    """Entrypoint invoked by the Data 360 Search Index during custom chunking."""
+    logger.info("faq_h2_chunker received %d input elements", len(request.input))
 
-    Each heading or FAQ question + its full answer becomes its own chunk,
-    without packing multiple Q&As together. Long sections (>1800 chars) are
-    safely sub-split to stay within multilingual-e5-large's 512-token cap.
-    """
-    logger.info("custom_chunker received %d input elements", len(request.input))
+    paras, has_heading_meta = _flatten(request)
+    sections, intro_text, intro_meta = _build_sections(paras, heading_mode=has_heading_meta)
+    logger.info("mode=%s sections=%d intro_chars=%d",
+                "headings" if has_heading_meta else "question-lines", len(sections), len(intro_text))
 
     chunks: List[SearchIndexChunkingV1Output] = []
-    seq_no = 1
 
-    # Accumulate (section_text, first_element_metadata) tuples across input elements.
-    grouped_sections: List[Tuple[str, Optional[object]]] = []
-    cur_parts: List[str] = []
-    cur_meta = None
-    seen_heading = False
-    preamble_parts: List[str] = []
-    preamble_meta = None
-
-    for doc in request.input:
-        raw_text = (doc.text or "").strip()
-        if not raw_text:
-            continue
-
-        meta = doc.metadata
-
-        # Case 1: Upstream parser emitted a multi-paragraph block in one element.
-        # Flush any in-progress section, then split the block internally.
-        if "\n\n" in raw_text:
-            if cur_parts:
-                grouped_sections.append(("\n\n".join(cur_parts), cur_meta))
-                cur_parts = []
-                cur_meta = None
-            for sec in _split_block_by_questions_or_headings(raw_text):
-                grouped_sections.append((sec, meta))
-            seen_heading = True
-            continue
-
-        # Case 2: Upstream parser emitted one element per heading / paragraph (Docling).
-        is_break = _is_heading_metadata(meta) or _is_question_line(raw_text)
-        if is_break:
-            # Treat a short non-question title at the very top of the doc
-            # as preamble so it doesn't become a standalone low-value chunk.
-            if not seen_heading and len(raw_text) < 120 and not raw_text.endswith("?"):
-                preamble_parts.append(raw_text)
-                preamble_meta = preamble_meta or meta
-                continue
-
-            # Close out the previous Q&A section and start a new one.
-            if cur_parts:
-                grouped_sections.append(("\n\n".join(cur_parts), cur_meta))
-                cur_parts = []
-            seen_heading = True
-            cur_parts.append(raw_text)
-            cur_meta = meta
-        else:
-            # Body paragraph: attach to preamble if no heading seen yet, else to current section.
-            if not seen_heading:
-                preamble_parts.append(raw_text)
-                preamble_meta = preamble_meta or meta
-            else:
-                cur_parts.append(raw_text)
-                if cur_meta is None:
-                    cur_meta = meta
-
-    # Flush the final section.
-    if cur_parts:
-        grouped_sections.append(("\n\n".join(cur_parts), cur_meta))
-
-    # Fallback for documents without any detected headings or questions.
-    if not grouped_sections and preamble_parts:
-        grouped_sections.append(("\n\n".join(preamble_parts), preamble_meta))
-
-    # Emit SearchIndexChunkingV1Output objects with prepend fields, citations,
-    # and safe sub-splitting for oversized sections.
-    for sec_text, meta in grouped_sections:
+    def emit(header: str, body: str, meta):
         prefix = _prepend_prefix(meta)
         citations = _extract_citations(meta)
-        for piece in _split_long_section(sec_text):
-            final_text = f"{prefix}\n{piece}" if prefix else piece
-            chunks.append(
-                SearchIndexChunkingV1Output(
-                    chunk_type=ChunkType.TEXT,
-                    text=final_text.strip(),
-                    seq_no=seq_no,
-                    citations=citations,
-                )
-            )
-            seq_no += 1
+        budget = max(MAX_SECTION_CHARS - len(header) - 2, MAX_SECTION_CHARS // 2)
+        for piece in _split_long_text(body, budget) or [""]:
+            text = "\n\n".join(x for x in (header, piece) if x)
+            if prefix:
+                text = f"{prefix}\n{text}"
+            chunks.append(SearchIndexChunkingV1Output(
+                chunk_type=ChunkType.TEXT, text=text.strip(),
+                seq_no=len(chunks) + 1, citations=citations))
 
-    logger.info("custom_chunker generated %d chunks", len(chunks))
+    # Intro: keep if substantial, in every code path (title-only banners are dropped).
+    if intro_text and (len(intro_text) >= INTRO_MIN_CHARS or not sections):
+        emit("", intro_text, intro_meta)
+
+    for sec in sections:
+        header = CATEGORY_SEPARATOR.join(sec["path"] + [sec["heading"]])
+        emit(header, "\n\n".join(sec["body"]), sec["meta"])
+
+    logger.info("faq_h2_chunker generated %d chunks", len(chunks))
     return SearchIndexChunkingV1Response(output=chunks)
