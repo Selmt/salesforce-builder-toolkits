@@ -43,6 +43,8 @@ _root = __file__.rsplit("/tests/", 1)[0]
 sys.path[:0] = [_root + "/payload", _root]  # payload/ in a project, template root in the toolkit
 import entrypoint  # noqa: E402
 
+entrypoint.DEBUG_EMIT_ELEMENT_SUMMARY = False  # tests count chunks; the debug chunk is tested separately
+
 
 @dataclass
 class Meta:
@@ -156,6 +158,48 @@ els = [P("How do I assess it?"), P("\u00b7       Did you click a link?"), P("\u0
 out = run(els)
 check("10b bullet questions in question-line mode", len(out) == 2 and out[0].startswith("How do I assess it?")
       and "Do we have an agreement?" in out[0], out)
+
+# 11. REGRESSION: question followed by a trailing sentence (no '?' at the end) is still a question
+q = "Is this DocuSign email from Oracle safe? It was blocked as brand impersonation."
+out = run([P(q), P("It may be a filter."), P("Not sure? Contact Security."), P("Who handles this?"), P("IT.")])
+check("11 'Question? Trailing sentence.' is a question, 'Not sure? Contact Security.' is not",
+      len(out) == 2 and out[0].startswith(q) and "Not sure? Contact Security." in out[0], out)
+
+# 12. markdown-bold questions
+out = run([P("**How do I reset my password?**"), P("Portal."), P("**Who do I call?**"), P("IT.")])
+check("12 bold questions", len(out) == 2, out)
+
+# 13. debug summary chunk
+entrypoint.DEBUG_EMIT_ELEMENT_SUMMARY = True
+out = run([H("Q?"), P("A.")])
+entrypoint.DEBUG_EMIT_ELEMENT_SUMMARY = False
+check("13 debug chunk appended", len(out) == 2 and out[0].startswith("[DEBUG faq_h2_chunker]"), out)
+
+# 14. REAL DOCLING STRUCTURE (sandbox, Dec 2026): questions are type "title", answers "text",
+#     the first "title" is the document title followed by a banner "text" line.
+def T(text):
+    return El(text, Meta(type="title"))
+
+
+def X(text):
+    return El(text, Meta(type="text"))
+
+
+els = [T("Security FAQ \u2013 Employee Facing"), X("Security knowledge base | Frequently asked questions"),
+       T("I received a suspicious email. How do I know if it's phishing?"), X("Suspicious emails may contain links."),
+       X("Do not click links."), El("\u00b7       Did you click a link?", Meta(type="list_item")),
+       T("Is this DocuSign email from Oracle safe? It was blocked as brand impersonation."), X("It may be a filter."),
+       T("Can I share a file with \"Anyone with the link\"?"), X("Do not use it for personal data. Not sure? Contact Security.")]
+out = run(els)
+check("14 real Docling structure: title=question, 3 chunks, doc title dropped",
+      len(out) == 3 and out[0].startswith("I received a suspicious email") and "Did you click a link?" in out[0]
+      and out[1].startswith("Is this DocuSign") and "Not sure? Contact Security." in out[2]
+      and not any("Security FAQ" in o or "knowledge base" in o for o in out), out)
+
+# 14b. same, with a genuine H1-like first title that is a category (no banner body)
+els = [T("Passwords"), T("How do I reset?"), X("Portal."), T("Can I reuse one?"), X("No.")]
+out = run(els)
+check("14b category title kept as prefix", len(out) == 2 and out[0].startswith("Passwords > How do I reset?"), out)
 
 # 8. empty input
 check("8 empty input", run([]) == [])

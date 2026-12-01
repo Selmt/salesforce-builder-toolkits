@@ -1,5 +1,5 @@
 """
-Data 360 Custom Code Extension — Heading / FAQ Q&A Chunker (`faq_h2_chunker`) v1.2
+Data 360 Custom Code Extension — Heading / FAQ Q&A Chunker (`faq_h2_chunker`) v1.3
 ==================================================================================
 
 Purpose
@@ -16,8 +16,8 @@ How it works
    lists, numbered steps) stay together. So a multi-paragraph answer that arrives
    as ONE element is never separated from its question.
 3. Section boundaries (one decision for the whole document):
-   - If Docling heading metadata exists anywhere in the document (type heading /
-     header / section_header, or `text_as_html` starting `<h1>`-`<h6>`), ONLY those
+   - If Docling heading metadata exists anywhere in the document (type title / heading /
+     section_header, or `text_as_html` starting `<h1>`-`<h6>`), ONLY those
      headings (and Markdown `#` lines) start a new section. The "?" rule is OFF,
      so an answer line like "Not sure? Contact Security." can never split an answer.
    - If the document carries no heading metadata (plain text / flat export), fall
@@ -62,6 +62,13 @@ OVERLAP_CHARS = 150
 INTRO_MIN_CHARS = 120
 # Fallback "?" rule (documents without heading metadata): max question length.
 MAX_QUESTION_CHARS = 160
+# Minimum characters before the "?" for a "Question? Trailing sentence." line to count as a question
+# ("Not sure? Contact Security." is an answer line, "Is this email safe? It was blocked." is a question).
+MIN_QUESTION_HEAD_CHARS = 30
+MAX_QUESTION_TAIL_CHARS = 100
+# Set True to append ONE diagnostic chunk with the real element structure (types, lengths, heads).
+# Use on a throwaway index only; set back to False before production.
+DEBUG_EMIT_ELEMENT_SUMMARY = False
 # Separator between category and question in the chunk text.
 CATEGORY_SEPARATOR = " > "
 
@@ -98,18 +105,19 @@ def _is_noise_metadata(metadata) -> bool:
 
 
 def _is_heading_metadata(metadata) -> bool:
-    """True if Docling tagged this element as a heading (not a title, not page furniture)."""
+    """True if Docling tagged this element as a heading, section header or title.
+
+    Verified on a real DOCX FAQ (Dec 2026): Docling emits every question as type "title",
+    answers as "text", plus "list_item" and "table". There is no "heading" type.
+    Page furniture (page header / footer) is excluded.
+    """
     if not metadata or _is_noise_metadata(metadata):
         return False
     el_type = _meta_type(metadata)
-    if "title" not in el_type and any(k in el_type for k in ("heading", "header")):
+    if any(k in el_type for k in ("heading", "header", "title")):
         return True
     html_text = (getattr(metadata, "text_as_html", None) or "").strip()
     return bool(HEADING_HTML_RE.match(html_text))
-
-
-def _is_title_metadata(metadata) -> bool:
-    return bool(metadata) and _meta_type(metadata) == "title"
 
 
 def _heading_level(metadata, text: str) -> Optional[int]:
@@ -126,11 +134,28 @@ def _heading_level(metadata, text: str) -> Optional[int]:
 
 
 def _is_plain_question(paragraph: str) -> bool:
-    """Fallback rule for documents without heading metadata: short paragraph ending in '?'."""
+    """Question line for documents whose questions are not tagged as headings.
+
+    True for a short single-line paragraph that
+    - ends with "?" (after stripping Markdown emphasis / quotes), or
+    - has a real question followed by one short trailing sentence:
+      "Is this DocuSign email from Oracle safe? It was blocked as brand impersonation."
+      The text before the last "?" must be at least MIN_QUESTION_HEAD_CHARS long, so answer
+      lines like "Not sure? Contact Security." never split an answer.
+    Bullet / numbered list items are answer content and never questions.
+    """
     s = paragraph.strip()
-    if BULLET_RE.match(s):  # list items ("· Did you click a link?") are answer content
+    if not s or "\n" in s or len(s) > MAX_QUESTION_CHARS or BULLET_RE.match(s):
         return False
-    return bool(s) and "\n" not in s and len(s) <= MAX_QUESTION_CHARS and s.endswith("?")
+    s = s.strip("*_\"\u201c\u201d ")
+    if s.endswith("?"):
+        return True
+    last = s.rfind("?")
+    if last < 0:
+        return False
+    head, tail = s[: last + 1], s[last + 1:].strip()
+    return (len(head) >= MIN_QUESTION_HEAD_CHARS and len(tail) <= MAX_QUESTION_TAIL_CHARS
+            and tail.count(". ") == 0 and tail.count("?") == 0)
 
 
 def _split_long_text(text: str, max_chars: int, overlap: int = OVERLAP_CHARS) -> List[str]:
@@ -203,8 +228,6 @@ def _flatten(request, type_counts=None) -> Tuple[List[_Para], bool]:
         parts = [p.strip() for p in re.split(r"\n\s*\n+", raw) if p.strip()]
         # Heading metadata describes the whole element; trust it only for one-paragraph elements.
         element_is_heading = len(parts) == 1 and _is_heading_metadata(meta)
-        if _is_title_metadata(meta) and len(parts) == 1:
-            continue  # document title: not a section, not an answer
         for part in parts:
             md = bool(MD_HEADING_RE.match(part)) and "\n" not in part
             is_heading = element_is_heading or md
@@ -270,7 +293,24 @@ def _build_sections(paras: List[_Para], heading_mode: bool):
         else:
             cur["body"].append(text)
     close_current()
+    sections = _drop_document_title(sections)
     return sections, "\n\n".join(intro), intro_meta
+
+
+def _drop_document_title(sections: List[dict]) -> List[dict]:
+    """Drop the document title + banner ("Security FAQ" / "Security knowledge base | FAQ").
+
+    Only in question-style documents (at least half of the headings contain "?") and only for
+    the first section when its heading has no "?" and its body is shorter than INTRO_MIN_CHARS.
+    """
+    if len(sections) < 2:
+        return sections
+    question_style = sum(1 for s in sections if "?" in s["heading"]) / len(sections) >= 0.5
+    first = sections[0]
+    if (question_style and "?" not in first["heading"] and len(first["heading"]) < 120
+            and sum(len(b) for b in first["body"]) < INTRO_MIN_CHARS):
+        return sections[1:]
+    return sections
 
 
 def function(
@@ -286,7 +326,7 @@ def function(
     summary = "mode=%s sections=%d intro_chars=%d element_types=%s" % (
         "headings" if heading_mode else "question-lines", len(sections), len(intro_text), type_counts)
     logger.info(summary)
-    print("faq_h2_chunker 1.2 " + summary)  # print() lands in DataCustomCodeLogs__dll
+    print("faq_h2_chunker 1.3 " + summary)  # print() lands in DataCustomCodeLogs__dll
 
     chunks: List[SearchIndexChunkingV1Output] = []
 
@@ -301,6 +341,16 @@ def function(
             chunks.append(SearchIndexChunkingV1Output(
                 chunk_type=ChunkType.TEXT, text=text.strip(),
                 seq_no=len(chunks) + 1, citations=citations))
+
+    if DEBUG_EMIT_ELEMENT_SUMMARY:
+        lines = ["[DEBUG faq_h2_chunker] elements=%d paragraphs=%d mode=%s sections=%d types=%s" % (
+            len(request.input), len(paras), "headings" if heading_mode else "question-lines",
+            len(sections), type_counts)]
+        for i, d in enumerate(request.input[:30]):
+            lines.append("%d|%s|len=%d|nn=%s|%r" % (i, _meta_type(d.metadata) or "none", len(d.text or ""),
+                                                   "\n\n" in (d.text or ""), (d.text or "")[:70]))
+        chunks.append(SearchIndexChunkingV1Output(chunk_type=ChunkType.TEXT, text="\n".join(lines),
+                                                  seq_no=len(chunks) + 1, citations={}))
 
     # Intro: keep if substantial, in every code path (title-only banners are dropped).
     if intro_text and (len(intro_text) >= INTRO_MIN_CHARS or not sections):

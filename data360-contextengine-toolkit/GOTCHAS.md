@@ -94,6 +94,10 @@ Tested in two orgs, Oct–Nov 2026, unless marked field report or docs.
 | `DELETE /ssot/search-index/<developerName>` → `ITEM_NOT_FOUND` | DELETE needs the index Id (`18l…`), GET accepts the name | Use the Id; chunk/index/transcribe DMOs are removed with the index |
 | `DELETE /ssot/data-streams/<id>?shouldDeleteDataLakeObject=true` → `CANNOT_DELETE_ENTITY … underlying data lake object` | The UDLO is still mapped to its UDMO | Delete the indexes, then `DELETE /ssot/data-model-objects/<udmo>`, then the stream; the UDLO goes to `DELETING` (async) |
 | Image text costs: 750 vs 60 credits per MB (field report  2026; check the rate card) | Every image counts as Intelligent Processing; URL/regex filters don't apply to image attachments | Limit "Included File Types" on the stream; build the image index once (create, don't rebuild repeatedly) |
+| Custom code chunker: FAQ questions vanish (chunk count collapses, e.g. 29 → 6) (2026-12-01) | The Docling parser emits every question as element type `title` (also the document title and banner); there is no `heading` type | Treat `title`/`heading`/`header` as headings, drop the leading document-title chunk; find real types with the debug-chunk trick (emit one chunk listing element types) |
+| `PATCH /ssot/search-index` with a new `function_name` returns 200 but is ignored (2026-12-01) | The function binding of an index is fixed at creation; PATCH on a function only changes label, description, version, compute | New code = deploy under a new name, create a new index, repoint the retriever. Same name: delete index, delete function, redeploy, recreate index |
+| `DELETE /ssot/data-custom-code/<name>` → `DEPENDENCY_EXISTS` (2026-12-01) | An index still uses the function | Delete the index first |
+| Chunker `print()`/`logger` output not visible (2026-12-01) | `DataCustomCodeLogs__dll` only records "Running function version: X" | Emit a diagnostic chunk behind a flag, build, read it with SQL on the chunk DMO, switch the flag off, redeploy |
 
 ## Conflicting guidance
 
