@@ -5,6 +5,12 @@ REST API v66.0–67.0. Where a runbook has the detail, it is named. Months are w
 
 ## Listings and reads
 
+- **Numeric retriever placeholders arrive as text (2026-12-02).** In a CustomSql retriever, `rn <= :"TopN"` works when
+  you test the SQL with a literal through `query-sql`, but the agent passes `placeholder_*` values as strings and the
+  runtime compares them as text (`'100' <= '20'` is true). Symptom: caps like "lines per contract" or "top N per
+  account" are ignored and one account fills the whole result. Write `<= CAST(:"TopN" AS INTEGER)`, and always
+  verify with a live agent preview (trace the action output per account), not only with literal SQL.
+
 - **Query the DMO, not the DLO (2026-12-02).** For row counts, fill rates, join tests and retriever or agent SQL, use
   `<name>__dlm`. Agents, retrievers and governance policies only see DMOs, and DMO columns are the mapped names
   (for example `Opportunity__c`, not the source `OpportunitySourceOrgId_c__c`). Query a `__dll` only to debug a stream
