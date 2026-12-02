@@ -34,6 +34,7 @@ snippet with placeholders), and the month it was found. Where sources disagreed,
 | 19 | [Agent analytics app model](19-agent-analytics-app-model.md) | How the analytics app computes error, success, adherence, toxicity, quality, outcome, duration and router-turn topics; its Escalated field never fires; agree the escalation definition first. Deflection counts engaged sessions only; deflection scores get rescored for the whole history (past numbers change overnight), with a query to detect it. |
 | 20 | [AI Summary component](20-ai-summary-component.md) | `industries_common:generateSummaryWrapper` renders HTML from the template; "Ask Agentforce" sends the hidden "Continue from the preceding conversation"; check which page admins get. |
 | 21 | [Prompt Builder Apex resources](21-prompt-builder-apex-resources.md) | One Apex resource per class per template, literal parameters, template-built inputs with a caller override, remove old versions before deleting a class; Grid prompt columns need `inputTemplate`. |
+| 22 | [Inline citations for Flex Prompt Templates](22-inline-citations-flex-prompt-apex.md) | Wrap custom Flex Prompt Templates in an Apex `@InvocableMethod` (`citationMode = 'post_generation'`, returning `AiCopilot.GenAiCitationInput`) for native clickable inline citations in Agent Script; replace `PRE_SIGNING_NOT_SUPPORTED` with metadata URLs. |
 
 ## How these were checked
 

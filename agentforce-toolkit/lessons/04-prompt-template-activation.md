@@ -83,9 +83,13 @@ What does not work:
 - Custom identifiers such as `MyTemplate_v2` (rejected; must be `<hash>=_N`).
 - Setting `activeVersionIdentifier` while leaving `versionIdentifier` out of the new block (the
   platform can't resolve the reference).
-- Changing `<content>` while reusing an existing `<versionIdentifier>`. On a referenced template it is
-  blocked by the lock; older notes also saw the platform treat the version as unchanged, so the content
-  silently didn't update. Always give new content the next identifier.
+- Changing `<content>`, `<isCitationEnabled>` or `<templateDataProviders>` while reusing an existing
+  `<versionIdentifier>`. On a referenced template it can be blocked by the lock; **even when
+  `sf project deploy start` succeeds and reports `Changed`, the org silently keeps serving the old
+  published version** (re-confirmed Dec 2026, API 66.0–68.0). Always append a new `<templateVersions>`
+  block with the next `<versionIdentifier>`, update `<activeVersionIdentifier>`, and verify the live
+  prompt with `POST /services/data/v66.0/einstein/prompt-templates/<DevName>/generations` using
+  `"isPreview": true`.
 
 If the "cannot deactivate" error persists even with a new named version, the workaround reported by field teams is to detach the reference: remove the template from the Flow or agent that uses it, deploy,
 switch the template's active version, then re-attach the reference and deploy again

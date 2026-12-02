@@ -1,0 +1,174 @@
+# 22. Inline citations for Flex Prompt Templates in Agent Script
+
+**Found:** Dec 2026 (API 66.0–68.0, employee Agent Script agent grounded on unstructured Data 360 files, chunks and structured records).
+
+## Rule
+
+To get **native clickable inline citations** (`citedReferences` with `[1]` markers and links) in Agent Script when using a **custom Flex Prompt Template**, call the template from a thin Apex `@InvocableMethod` wrapper that sets `citationMode = 'post_generation'` and returns **`AiCopilot.GenAiCitationInput`** (`@apexClassType/AiCopilot__GenAiCitationInput`).
+
+## Why
+
+- Calling a custom Flex Prompt Template directly from Agent Script (`target: "prompt://<TemplateName>"` or `generatePromptResponse://<TemplateName>`) returns plain `promptResponse` or `AiCopilot__GenAiCitationOutput`. The Agent Script reasoner only invokes AI Gateway inline citation matching when an action returns **`AiCopilot__GenAiCitationInput`**, so `citedReferences` stays `[]` and sources appear only as plain text (or not at all).
+- Calling `POST /einstein/prompt-templates/<Name>/generations` or `ConnectApi.EinsteinLLM.generateMessagesForPromptTemplate` without `citationMode = 'post_generation'` skips the citation service even when `<isCitationEnabled>true</isCitationEnabled>` is active on the template.
+- For unstructured DMOs not backed by S3, GCS or Salesforce Drive, Data 360 returns the literal string `"PRE_SIGNING_NOT_SUPPORTED"` as `metadata.link`. The Apex wrapper can replace it with the real URL and title from related metadata fields (e.g. `DocumentUrl__c` and `DocumentName__c`) that the retriever already returns in `sourceRef.contents`.
+
+## How
+
+### 1. Enable citations on a new published template version
+
+Add a new `<templateVersions>` block with `<isCitationEnabled>true</isCitationEnabled>` and update `<activeVersionIdentifier>` (see [04. Prompt template activation](04-prompt-template-activation.md) — editing a published version in place is silently ignored).
+
+### 2. Apex wrapper returning `AiCopilot.GenAiCitationInput`
+
+Make `templateName` and optional prompt inputs (`callerType`) optional so one Apex class can serve multiple templates:
+
+```apex
+public with sharing class KnowledgeAnswerAction {
+    private static final String DEFAULT_TEMPLATE = 'Knowledge_Answer_Template';
+    private static final String PRE_SIGNING_NOT_SUPPORTED = 'PRE_SIGNING_NOT_SUPPORTED';
+
+    @TestVisible
+    private static ConnectApi.EinsteinPromptTemplateGenerationsRepresentation mockOutput;
+
+    public class Request {
+        @InvocableVariable(required=true label='Question')
+        public String question;
+
+        @InvocableVariable(required=false label='Caller Type')
+        public String callerType;
+
+        @InvocableVariable(required=false label='Template Name')
+        public String templateName;
+    }
+
+    public class Response {
+        @InvocableVariable(required=true label='Answer')
+        public String answer;
+
+        @InvocableVariable(required=true label='Sources')
+        public AiCopilot.GenAiCitationInput sources;
+    }
+
+    @InvocableMethod(label='Get Knowledge Answer with Citations')
+    public static List<Response> getAnswer(List<Request> requests) {
+        List<Response> out = new List<Response>();
+        for (Request req : requests) {
+            ConnectApi.WrappedValue qVal = new ConnectApi.WrappedValue();
+            qVal.value = req.question;
+            Map<String, ConnectApi.WrappedValue> params = new Map<String, ConnectApi.WrappedValue>{
+                'Input:Question' => qVal
+            };
+            if (String.isNotBlank(req.callerType)) {
+                ConnectApi.WrappedValue cVal = new ConnectApi.WrappedValue();
+                cVal.value = req.callerType;
+                params.put('Input:Caller_Type', cVal);
+            }
+
+            ConnectApi.EinsteinPromptTemplateGenerationsInput inp =
+                new ConnectApi.EinsteinPromptTemplateGenerationsInput();
+            inp.additionalConfig = new ConnectApi.EinsteinLlmAdditionalConfigInput();
+            inp.additionalConfig.applicationName = 'PromptBuilderPreview';
+            inp.isPreview = false;
+            inp.citationMode = 'post_generation';
+            inp.inputParams = params;
+
+            String devName = String.isNotBlank(req.templateName) ? req.templateName : DEFAULT_TEMPLATE;
+            ConnectApi.EinsteinPromptTemplateGenerationsRepresentation gen = mockOutput != null
+                ? mockOutput
+                : ConnectApi.EinsteinLLM.generateMessagesForPromptTemplate(devName, inp);
+
+            Response r = new Response();
+            r.answer = (gen != null && gen.generations != null && !gen.generations.isEmpty())
+                ? gen.generations[0].text.trim()
+                : 'NO_ANSWER';
+            r.sources = transformCitations(gen != null ? gen.citations : null);
+            out.add(r);
+        }
+        return out;
+    }
+
+    @TestVisible
+    private static AiCopilot.GenAiCitationInput transformCitations(
+        ConnectApi.EinsteinLlmGenerationCitationOutput citations
+    ) {
+        List<AiCopilot.GenAiSourceReference> refs = new List<AiCopilot.GenAiSourceReference>();
+        if (citations != null && citations.sourceReferences != null) {
+            for (ConnectApi.EinsteinLlmGenAiSourceReference src : citations.sourceReferences) {
+                List<AiCopilot.GenAiSourceContentInfo> contents = new List<AiCopilot.GenAiSourceContentInfo>();
+                String docName;
+                String docUrl;
+                for (ConnectApi.EinsteinLlmGenerationGenAiSourceContentInfo ci : src.contents) {
+                    contents.add(new AiCopilot.GenAiSourceContentInfo(ci.fieldName, ci.objectName, ci.content));
+                    if (ci.fieldName == 'DocumentName__c' && String.isNotBlank(ci.content)) {
+                        docName = ci.content.trim();
+                    } else if (ci.fieldName == 'DocumentUrl__c' && String.isNotBlank(ci.content)) {
+                        docUrl = ci.content.trim();
+                    }
+                }
+                List<AiCopilot.GenAiSourceReferenceInfo> meta = new List<AiCopilot.GenAiSourceReferenceInfo>();
+                for (ConnectApi.EinsteinLlmGenerationGenAiSourceReferenceInfo mi : src.metadata) {
+                    String link = String.isNotBlank(docUrl)
+                        ? docUrl
+                        : (mi.link != PRE_SIGNING_NOT_SUPPORTED ? mi.link : null);
+                    String label = String.isNotBlank(docName) ? docName : mi.sourceObjectRecordId;
+                    // 4-arg constructor sets the displayed citation label (verified API 66.0+)
+                    meta.add(new AiCopilot.GenAiSourceReferenceInfo(
+                        link, mi.sourceObjectRecordId, mi.sourceObjectApiName, label
+                    ));
+                }
+                refs.add(new AiCopilot.GenAiSourceReference(null, contents, meta));
+            }
+        }
+        return new AiCopilot.GenAiCitationInput(null, refs);
+    }
+}
+```
+
+### 3. Wire in Agent Script
+
+```yaml
+config:
+    developer_name: "Support_Knowledge_Agent"
+    runtime:
+        citation: True
+
+# Inside the subagent actions block:
+actions:
+    get_knowledge_answer:
+        target: "apex://KnowledgeAnswerAction"
+        inputs:
+            question: string
+                is_required: True
+                complex_data_type_name: "lightning__textType"
+            callerType: string
+                is_required: False
+                complex_data_type_name: "lightning__textType"
+            templateName: string
+                is_required: False
+                complex_data_type_name: "lightning__textType"
+        outputs:
+            answer: string
+                is_displayable: False
+                is_used_by_planner: True
+                complex_data_type_name: "lightning__textType"
+            sources: object
+                is_displayable: False
+                filter_from_agent: False
+                is_used_by_planner: True
+                complex_data_type_name: "@apexClassType/AiCopilot__GenAiCitationInput"
+```
+
+### 4. Permissions, testing and caveats
+
+- **Class access:** grant `ApexClass` access on the agent's permission set (`SetupEntityAccess`) so non-admin reps can execute the wrapper.
+- **Unit tests:** `AiCopilot.GenAiCitationInput` and `AiCopilot.GenAiSourceReferenceInfo` fields are not readable directly in Apex tests; assert on `JSON.serialize(result)` and use a `@TestVisible mockOutput` hook to reach >75% coverage.
+- **Null links are skipped:** if a source's resolved `link` is `null` (for example structured rows with no URL column), the reasoner omits a citation chip for that source even when `label` is populated.
+- **Verify in preview:** run `sf agent preview send --authoring-bundle <Agent> --use-live-actions --json` and check that `result.messages[0].citedReferences` contains entries with `type: "link"`, `value`, `label` and `inlineMetadata`.
+
+## Conflicting guidance
+
+| Approach | Use when | Limitation |
+|---|---|---|
+| **Apex wrapper returning `AiCopilot.GenAiCitationInput`** (recommended for custom prompts) | You need a custom Flex Prompt Template (tone, caller gating, verbatim safety/claims rules) **and** clickable native inline `[1]` citations in Agent Script. | Adds one small Apex class + test class; sources without a URL won't render a chip. |
+| **Standard Knowledge action (`Answer Questions with Knowledge` + `knowledge:` block)** | Default Knowledge prompt is acceptable and you use an Agentforce Data Library or Knowledge Articles. | Cannot enforce custom rep-facing prompt rules; file links rely on presigned URLs or harmonized viewer. |
+| **Direct `prompt://` action in Agent Script** | Plain-text `Source:` line (or Markdown links printed by the template) is sufficient. | Native `citedReferences` stays empty in Agent Script. |
