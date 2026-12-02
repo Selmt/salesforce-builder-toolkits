@@ -64,6 +64,10 @@ older skills or notes.
 - Read back every object you create or delete; Data 360 reports success for work that didn't
   happen, and deletes are asynchronous.
 - Never write credentials, tokens or org-specific secrets into files or commits.
+- Data 360 queries and checks: query the **DMO** (`<name>__dlm`), never the DLO (`<name>__dll`), when you
+  verify data, count rows, check fill rates or test retriever / agent SQL. The DMO is what agents, retrievers,
+  governance policies and users see, and it carries the mapped column names. Only query a DLO to debug a stream
+  or mapping itself, and say so first (2026-12-02: a fill-rate check was run on DLOs and the user rejected it).
 - Data 360 categories: the data lake object (stream) decides, the DMO follows. Choose a stream's category
   (Profile, Engagement, Other) by what the data is. A DMO has no category until the first DLO is mapped to it and
   then inherits that DLO's category. If a DMO already shows a category, something is mapped to it: list its

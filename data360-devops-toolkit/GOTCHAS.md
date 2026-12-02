@@ -5,6 +5,11 @@ REST API v66.0–67.0. Where a runbook has the detail, it is named. Months are w
 
 ## Listings and reads
 
+- **Query the DMO, not the DLO (2026-12-02).** For row counts, fill rates, join tests and retriever or agent SQL, use
+  `<name>__dlm`. Agents, retrievers and governance policies only see DMOs, and DMO columns are the mapped names
+  (for example `Opportunity__c`, not the source `OpportunitySourceOrgId_c__c`). Query a `__dll` only to debug a stream
+  or a field mapping, and say so before you do.
+
 | Symptom | Cause | Fix |
 |---|---|---|
 | A deploy over many streams reports `0 of 0` and exits clean (Aug 2026) | `data-streams?limit=201` returns an **error**, not 200 rows; code reading `resp.get("dataStreams") or []` turned the failure into an empty org | Never ask for more than 200. Check for an error body before treating a list as the truth |
