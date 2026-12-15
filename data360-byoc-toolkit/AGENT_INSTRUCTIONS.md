@@ -22,11 +22,15 @@ zero — that is the bug this pattern exists to kill.
    embedded constant, and add a unit test asserting the two match.
 3. **Scrub `payload/__pycache__` before zipping** — the packager ships every file.
 4. **No Python UDFs** — unsupported in the runtime; use Spark-native expressions.
-5. **PK key qualifier is mandatory and points at a real, throwaway field.** The
+5. **No `F.broadcast(df)` / `.hint("broadcast")` (Dec 2026)** — the managed Spark
+   Connect runtime rejects `ResolvedHint` plan nodes under its security policy
+   (passes local PySpark tests, fails on-platform). Use plain `.join(...)` and
+   let Catalyst / AQE choose the join strategy.
+6. **PK key qualifier is mandatory and points at a real, throwaway field.** The
    referenced field is re-provisioned as `System`; never point it at the Unified
    Individual FK (that must stay `Transform` to be a relationship source). Make
    the natural one-to-one id the PK, qualify it with a redundant duplicate id.
-6. **Read DLOs→DLOs OR DMOs→DMOs, never mixed.** Same dataspace in and out.
+7. **Read DLOs→DLOs OR DMOs→DMOs, never mixed.** Same dataspace in and out.
 
 ## Build order
 

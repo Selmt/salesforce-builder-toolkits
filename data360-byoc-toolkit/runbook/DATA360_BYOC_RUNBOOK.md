@@ -242,6 +242,11 @@ test:
   `PERMISSION_DENIED: ... write is not allowed by the server's security policy`.
   The runtime already runs in **UTC**, so rely on that default and pin timezones
   only in local tests.
+- **Do not call `F.broadcast(df)` (or `.hint("broadcast")`) in joins (Dec 2026).**
+  The managed Spark Connect runtime rejects `ResolvedHint` logical plan nodes
+  under its security policy, failing on-platform even though local PySpark unit
+  tests pass cleanly. Use plain `.join(...)` and let Catalyst / Adaptive Query
+  Execution (AQE) choose the join strategy automatically.
 - **Bundled data files are not reliably staged — embed configuration in code.**
   Even though `datacustomcode` zips the whole payload (including `files/`), the
   runtime stages the entrypoint but not the data files, so

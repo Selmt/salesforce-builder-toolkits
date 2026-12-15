@@ -25,6 +25,10 @@ DMO** with explicit zeros, one row per universe member.
   test that embedded == JSON.
 - **`rm -rf payload/__pycache__` before zipping.**
 - **No Python UDFs.** Spark-native only.
+- **No `F.broadcast(df)` / `.hint("broadcast")` (Dec 2026).** Managed Spark
+  Connect rejects `ResolvedHint` plan nodes under its security policy (passes
+  local tests, fails on-platform). Use plain `.join(...)` and let Catalyst/AQE
+  pick the join strategy.
 
 ## Config (DMO-to-DMO): author config.json by hand, `scan` is not authoritative
 - read/write DMO permissions, full output schema, explicit dataspace.
