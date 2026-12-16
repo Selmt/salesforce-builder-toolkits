@@ -168,3 +168,30 @@ Other columns: `PrimaryObjectPk__c` is the 1:1 join key back to the source entit
   positive-class probability as a calculated measure (`UserAgg` / `AggregateFunction`) with the argmax branch from §8:
   `IF([Pred].[Outcome_1] = '<positive>', [Pred].[Outcome_1_Prob], [Pred].[Outcome_2_Prob])`. State in
   `businessPreferences` that prediction measures must not be mixed with sibling fact spokes in one query.
+
+## 10. Accuracy audit, structural leakage, and class imbalance (2026-12-16, sandbox, v68.0)
+
+Never trust headline accuracy alone in Einstein Studio — especially when a binary classification model reports
+93%–99% accuracy or 99%+ recall. Run a SQL confusion-matrix and top-contributor audit joining the feature DMO
+and prediction DMO (`PrimaryObjectPk__c`) before presenting or activating scores:
+
+1. **Structural / accounting target leakage:** When training per-product propensity models (`Has_<Family>`) on a
+   shared wide feature table that includes **both** sibling `Has_*` flags **and** aggregate counts covering the
+   target (`Distinct_Product_Count`, `Installed_Product_Count`), gradient-boosted trees (`CatBoost` / `XGBoost`)
+   reconstruct the target by simple arithmetic (`Distinct_Product_Count` minus the other flags) and hit 99%+
+   recall. **Fix:** set `ignored: true` on any aggregate count that includes the target product before training.
+2. **Source-org / catalog-silo leakage:** In multi-org Data 360 setups where regional CRMs use different product
+   codes, leaving `Source_Org_Footprint` (or source org ID) as an active feature causes `TopContributor1__c` to
+   be dominated by org identity — the model predicts *which CRM the record came from* rather than customer
+   demand. **Fix:** set `ignored: true` on org-footprint identifiers for cross-sell propensity models.
+3. **Class imbalance inflation:** On rare positive classes (0.6%–3% positive rate), a trivial all-negative
+   classifier already achieves 97%–99.4% accuracy. Always report **positive rate**, **naive baseline accuracy**,
+   **precision**, **recall**, **F1**, and **mean positive probability on actual positives vs. negatives** rather
+   than raw accuracy alone.
+4. **Retraining v2 on an existing setup:** Pass `"sourceSetupVersionNumber": <count_of_existing_versions>` (not
+   `0`) to `POST /ssot/machine-learning/model-setups/{id}/setup-versions` to train a clean v2 version in place
+   without deleting the model setup container.
+5. **Apex consumption gotcha (`ConnectApi.CdpQuery.queryAnsiSqlV2`):** String fields (such as product family
+   labels containing `&`) can come back HTML-escaped (`&amp;`), and numeric zero values on DECIMAL/Number columns
+   return in scientific notation (`0E-18`). Parse integers via `Decimal.valueOf(val).intValue()` rather than
+   splitting on `.`, and unescape `&amp;` before rendering in LWC.

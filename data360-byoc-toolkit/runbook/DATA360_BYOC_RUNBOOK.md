@@ -478,7 +478,9 @@ Store a generated timestamp (`GeneratedAt__c`) and monitor its lag.
 - category totals reconcile to source SQL;
 - fixture profiles route to expected decision branches;
 - transform duration fits the scheduling window;
-- the active flow still references only the intended graph.
+- the active flow still references only the intended graph;
+- for multi-scope market-basket / affinity outputs (Global, industry, per-country), enforce a minimum co-occurrence pair floor (for example `Pair_Account_Count__c >= 5`) at query time so small country scopes with 1–2 pairs do not surface extreme noise lift spikes (2026-12-16);
+- when consuming BYOC DMO rows from Apex (`ConnectApi.CdpQuery.queryAnsiSqlV2`), unescape HTML entities (`&amp;`) on text columns and parse integer metrics via `Decimal.valueOf(...).intValue()` to handle `0E-18` scientific notation (2026-12-16).
 
 ---
 
