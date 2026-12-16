@@ -4,8 +4,9 @@ Found: Aug 2026 (service agent in Enhanced Chat v2, verified live), Oct 2026 (em
 the Lightning Experience panel, designed and compiled; earlier employee agents used the same pattern
 in production), 5 Nov 2026 (employee agent panel, three-card overview verified live after a long
 diagnosis; see "Employee panel: card shows as text or as an error"), 16 Nov 2026 (cards after a
-button handoff, flag pattern, verified live). Checked against field reports on
-17 Oct 2026 and 5 Nov 2026.
+button handoff, flag pattern, verified live), 16 Dec 2026 (Coworker delegated sub-agent CLT
+passthrough verified live; single-topic `topic_selector` Turn 2 refusal diagnosed from session
+traces). Checked against field reports on 17 Oct 2026, 5 Nov 2026 and 16 Dec 2026.
 
 ## Rule
 
@@ -40,7 +41,7 @@ button handoff, flag pattern, verified live). Checked against field reports on
 |---|---|
 | Only the first card renders per conversation in the Lightning Experience (desktop) panel | Reported 2026-09-02. Keep the text output complete so later turns still read well. |
 | Employee agent: `render: show_and_return` needs a `connection:` block, which employee agents can't have; and cards don't re-render when the planner answers a follow-up from conversation history instead of calling the action again | Reported 2026-10-13, unanswered. For a fresh card, make the model call the action again (flag pattern below); a deterministic `run` gives no display tool (Conflicting guidance). |
-| Cards stopped rendering after Coworker was enabled in the org | Known issue (2026-08-13). Check these first if cards broke with no agent change. |
+| Cards stopped rendering after Coworker was enabled in the org | Historical regression from Aug 2026; by Dec 2026 Coworker in LEX mainline passes delegated employee-agent CLT cards through as-is whenever the sub-agent runs `__show_tool_results__` (verified live 16 Dec 2026). Standalone Coworker desktop/mobile apps and non-LEX surfaces still do not render LWC-backed CLTs. |
 
 ## How
 
@@ -186,6 +187,40 @@ route with `!=` for them.
 Card width: the panel is narrower than the renderer expects. Without `:host { display: block;
 max-width: 100%; box-sizing: border-box; }`, `minmax(0, 1fr)` grid columns and `min-width: 0` on
 flex/grid children, long text pushed the card past the panel edge.
+
+### Multi-turn Coworker delegation & single-topic router refusal (16 Dec 2026)
+
+When Coworker delegates to an employee agent across multiple turns, Coworker reuses the same
+sub-agent session. After Turn 1 finishes, Agent Script returns to `start_agent` for Turn 2.
+
+If the agent wraps a single working topic behind an LLM-reasoned `start_agent topic_selector` whose
+only tool is a transition (for example `go_work: @utils.transition to @topic.<topic>`) and neither
+`system.instructions` nor the transition description mentions interactive cards, Turn 2 can fail:
+
+- `topic_selector` sees Turn 1's conversation history containing text-only tool results
+  (`__supports_result_display__: false`) and sees no card action in its own tool list.
+- Instead of calling the transition, the router stops and replies *"I do not have the ability to
+  display interactive cards directly"*.
+- Coworker then paraphrases that refusal back to the user.
+
+Fix:
+
+1. **Remove the unnecessary router hop:** if the agent only has one real topic, promote it directly
+   to `start_agent <topic>:` (or transition deterministically with `transition to @topic.<topic>`
+   so no router LLM call runs).
+2. **State card rendering in `system.instructions` and `config.description`** so both the agent and
+   Coworker know the agent renders interactive cards.
+3. **Keep `if` blocks flat in `instructions: ->`** when combining the `card_shown` flag with page
+   context (`currentRecordId`). Agent Script rejects nested `if` statements (`AgentScript does not
+   support nested 'if' statements`); combine conditions with `and` instead.
+4. **Start a new Coworker conversation** after activating the new agent version; an existing
+   Coworker chat stays pinned to the previous sub-agent session.
+
+**HXL widget caveat (Agent Script docs, Dec 2026):** for standard LWC-backed CLTs, keep
+`filter_from_agent: True` on the card output so the model doesn't re-type the card. For CLTs backed
+by a **Headless Experience Layer (HXL) widget**, the official Agent Script reference
+(`ascript-ref-actions.md`) notes that setting `filter_from_agent: True` prevents the HXL widget
+from rendering even when `is_displayable: True` — use `filter_from_agent: False` for HXL widgets.
 
 ### Service agent in Enhanced Chat v2: checklist
 
