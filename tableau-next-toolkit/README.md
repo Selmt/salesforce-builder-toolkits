@@ -18,6 +18,7 @@ covered by `../data360-semantic-enrichments-toolkit/`.
 | `runbook/dashboards-rest.md` | REST vs Metadata API, versions, calling patterns, GET-strip-PATCH, empty-create then attach, widget types, DELETE via curl, blank-dashboard diagnosis |
 | `runbook/visualizations.md` | Body skeleton, field rules, required style keys, chart recipes (bar, multi-series line, heatmap), percentages, KPI cards as metric widgets |
 | `runbook/design-patterns.md` | Narrative, chart choice, KPI triples, honest KPIs (confounds, era scoping, vanity denominators, outliers), filters across models, publish checklist |
+| `runbook/data-apps.md` | Tableau Next Data Apps (Dec 2026): server-side React/TS drafts via MCP, six query kinds, workspace publish to `/tableau/dataApp/<name>`, permissions, viewer `API Enabled` and CSP gotchas |
 | `scripts/screenshot_dashboard.py` | Headless screenshots of dashboard pages, with scroll steps, for the design review (`runbook/design-patterns.md` section 8) |
 | `scripts/tn_inventory.py` | Export a workspace's or dashboard's bodies and print a one-line-per-widget layout summary; `--scan-filters` lists the filter, sort and fit shapes used across an org's charts |
 | `scripts/gen_viz.py` | Generator for v67 minor 10 visualization bodies (bar, line, heatmap, stacked horizontal bar, single number), finishing helpers (`house_style`, `exclude`, `at_least`; see `runbook/design-patterns.md` section 8) and dashboard widgets (text, container, filter, metric, button, viz) |

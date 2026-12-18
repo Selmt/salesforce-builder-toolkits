@@ -136,6 +136,16 @@ Learned on a live five-dashboard rebuild through the hosted Tableau Next MCP ser
 | `edit_visualization` returns opaque `EDIT_OPERATION_FAILED` | Unknown `operationType`. | `changeLabel` with `{"label": ...}` works; follow with `update_visualization` to save. Do not guess other operation names. |
 | `edit_dashboard` upsert of an existing widget fails | A persisted widget needs its `id`. | Read ids with `get_dashboard`, or `remove_widget_from_dashboard` and re-add under the same name in the same batch. |
 
+## Tableau Next Data Apps (Dec 2026)
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `create_data_app` / `publish_data_app` tools missing in MCP | Data Apps not enabled on the org, or connected to a read-only Tableau Next MCP server. | Enable Tableau Next Data Apps on the org and connect the authoring-enabled MCP server (`runbook/data-apps.md`). |
+| `403 INSUFFICIENT_ACCESS` on create or "You do not have permission to deploy UI bundles" on publish | Missing Tableau Next Creator license, Data Apps create/edit user permissions, or UI bundle deploy permission. | Assign Tableau Next Creator (Analyst/Admin) plus the Data Apps and UI bundle deploy user permissions, and workspace edit access. |
+| Viewer opens published Data App at `/tableau/dataApp/<name>`, but semantic-model queries fail with `403 API_DISABLED_FOR_ORG` | Published Data Apps execute as the viewer and require `API Enabled` to query semantic models (Dec 2026). | Grant `API Enabled` to viewers (or plan around restricted profiles until GA removes the requirement). |
+| External script or link blocked inside a Data App | Data Apps run custom code under strict CSP / Allowed Origins. | Whitelist required external domains in the org's Allowed Origins settings; use only packages from `list_data_app_packages`. |
+| Publish fails with `BUILD_FAILED` on description or inline component | Description mentions UI/framework ("a React app") or a component is declared inside a `src/pages/` file. | Write a plain business description of the app's purpose and move custom components to `src/components/`. |
+
 ## Conflicting guidance
 
 | Topic | Current | Superseded | Source |
