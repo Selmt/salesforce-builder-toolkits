@@ -55,20 +55,27 @@ Findings older than ~3 months should be re-checked against current Salesforce He
 - **Fix:** Keep out-of-scope handling inside the business subagent's prompt/guardrails (with strict
   `NO_ANSWER` fallback) rather than a separate aggressive `off_topic` router target.
 
-### 6. Clickable links in Dynamic Plans & Trusted URLs (`URL_Redacted`) (Dec 2026)
-- **Symptom:** Action outputs containing URLs either render as non-clickable plain text in Dynamic
-  Plans or get replaced with `URL_Redacted`.
-- **Cause (two separate issues):**
-  1. **Redaction:** External domains not listed in Setup → **Trusted URLs** (`CspTrustedSite`) or
-     hardcoded org hostnames can be redacted by Agentforce output sanitization.
-  2. **Non-clickable text:** Action output fields rendered as plain `Text` in the Lightning type
-     (`LightningDesktopCopilot`) do not hyperlink URLs.
+### 6. Clickable links in Dynamic Plans & Chat — Trusted URLs & `?URL_Redacted` (Dec 2026)
+- **Symptom:** Action outputs containing URLs either render as non-clickable plain text, fail to display
+  citations when `citations_enabled: False`, or have their query strings replaced with `?URL_Redacted`
+  (for example `/lightning/cmp/runtime_cdp__dataHarmonizedModelObjRefRecordHome?URL_Redacted`).
+- **Cause (three separate issues):**
+  1. **Redaction on external hosts or query strings:** External domains not listed in Setup →
+     **Trusted URLs** (`CspTrustedSite`) can be redacted, and Agentforce output sanitization strips
+     query strings (`?c__contentId=...`) on Lightning component URLs into `?URL_Redacted`.
+  2. **Disabled citations or missing inline links:** When `citations_enabled: False` and an Apex action
+     returns URLs only in `AiCopilot.GenAiCitationInput` (not in the answer text), the planner writes
+     plain-text source names with no hyperlink.
+  3. **Non-clickable text in custom action outputs:** Action output fields rendered as plain `Text` in
+     the Lightning type (`LightningDesktopCopilot`) do not hyperlink URLs.
 - **Fix:**
-  1. Use **relative Lightning paths** (`/lightning/r/Knowledge__kav/<Id>/view`,
-     `/lightning/cmp/runtime_cdp__dataHarmonizedModelObjRefRecordHome?...`) for in-org links, and
-     deploy active `CspTrustedSite` records (`Context=All`, `connect-src=true`) for external
-     document hosts (e.g. Azure Blob / public website).
-  2. For custom action outputs rendered in Dynamic Plans, configure the output field as **Rich Text**
+  1. Prefer **query-free** links: relative `/lightning/r/Knowledge__kav/<Id>/view` for Salesforce
+     Knowledge and direct `https://...` document URLs (backed by active `CspTrustedSite` records with
+     `Context=All` and `connect-src=true`) ahead of query-string granular-citation URLs.
+  2. Enable `citations_enabled: True` in the `.agent` file **and** append a deduplicated Markdown
+     `**Sources:**` list (`- [Title](https://example.com/doc.pdf)`) directly to the action's answer text, instructing the
+     subagent to preserve those Markdown links verbatim.
+  3. For custom action outputs rendered in Dynamic Plans, configure the output field as **Rich Text**
      in the Lightning type definition so links render as clickable anchors.
 
 ### 7. Testing Center, Agent Analytics, Observability, and Session Tracing are unsupported (Dec 2026)
@@ -99,3 +106,36 @@ Findings older than ~3 months should be re-checked against current Salesforce He
 - **Fix:** Query `SELECT Id, VoiceCallId, Message FROM ConversationEntry WHERE VoiceCallId = '<ID>'`
   on a recent real call. If 0 rows are returned, the blocker is telephony transcription enablement,
   not the Service Assistant agent or Eligibility Flow.
+
+### 10. Existing Case chat sessions stay pinned to the `BotVersion` that started them (Dec 2026)
+- **Symptom:** After publishing and activating a new `ServicePlanner` version (e.g. removing a custom
+  card or changing actions), testing on an existing Case still runs the previous agent version's
+  actions and UI.
+- **Cause:** Service Assistant persists the open chat/plan session per Case record and pins that
+  session to the `BotVersion` that originally started it.
+- **Fix:** Always test a newly activated `ServicePlanner` version on a **fresh Case** (or a Case
+  with no prior Service Assistant chat session), and delete or archive old sandbox test Cases that
+  are pinned to retired prototype versions to avoid confusion during UAT. Note: Apex-only changes
+  behind an existing action take effect immediately without a new Case.
+
+### 11. Hiding the Service Plan — Chat-only mode vs Skip Summary Plan (Dec 2026)
+- **Symptom:** Teams want the embedded Service Assistant chat sidebar without a Service Plan card
+  generating on every Case.
+- **Fix (in Setup → Service Assistant):**
+  1. **Chat-only mode:** Enable **Chat with Service Assistant** and disable Case Service Plan
+     generation (or the Eligibility Flow) so no Service Plan ever generates.
+  2. **Dynamic Plan + Skip Summary Plan:** Keep Dynamic Plans on and enable **Skip Summary Plan** so
+     the Service Plan summary card never renders while dynamic resolution steps still auto-generate.
+
+### 12. Case Catch-Up & Insights toggles and blank Account Summary / Analytics (Dec 2026)
+- **Symptom:** The Case sidebar shows `"Account Summary not available."` or an empty `Analytics` /
+  `Opening Health Score` card, or reps are unsure what `Engagement Summary` summarizes.
+- **Cause:** **Case Catch-Up & Insights** in Setup → Service Assistant exposes four individual
+  toggles: **Engagement Summary** (powered by Prompt Builder template `Summarize Case Engagement`
+  reading Case fields, comments, emails, and feed), **Opening Sentiment**, **Account Summary**
+  (powered by `Summarize Related Account` — blank whenever `Case.AccountId` is null), and
+  **Analytics** (Opening Health Score).
+- **Fix:** Toggle off **Account Summary** and **Analytics** individually (or turn off **Case
+  Catch-Up & Insights**) in Setup → Service Assistant when test or production Cases do not populate
+  those fields, or inspect/customize `Summarize Case Engagement` and `Summarize Related Account` in
+  Prompt Builder.
