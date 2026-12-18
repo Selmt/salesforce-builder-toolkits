@@ -37,6 +37,7 @@ older skills or notes.
 | When the task involves | Read |
 |---|---|
 | Agent Script, `.agent` files, actions and their inputs/outputs, publishing an agent, prompt template activation, agent preview/testing, employee agents, voice, Lightning type cards, access to the Agentforce Optimization / Observe & Optimize dashboards, how the Agentforce analytics app computes its KPIs | `agentforce-toolkit/` (start with `lessons/README.md`; refresh official docs with `update-agent-script-docs.sh`) |
+| Agentforce Service Assistant (`ServicePlanner`): embedded Case / Messaging / Voice sidebar (`runtime_service_plan:servicePlan`), Dynamic Plans vs Guidance Plans, Eligibility Flows, `SRA_runtimeGroundingData` / `currentRecordId`, ServicePlanner User execution identity, `DefaultEinsteinHyperClassifier` router truncation fix, clickable links, feedback & Service Insights | `service-assistant-toolkit/` (start with `README.md`, `AGENT_INSTRUCTIONS.md`, `GOTCHAS.md`; official Help index in `references/salesforce-help.md`) |
 | Agentforce Coworker, employee sales assistants, Coworker user access, Coworker skills (AI Skills: create by API, publish, activate), the Data 360 CRM connector permission set, CRM data streams | `coworker-toolkit/` (skills: `SKILLS.md`) |
 
 ### Analytics, Marketing & Personalization
