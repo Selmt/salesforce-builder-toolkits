@@ -2,8 +2,9 @@
 
 **Partial automation.** The [hosted MCP setup guide](https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/setup-overview.html)
 says to register the agent in Headless Toolkit. It does not document an end-to-end registration
-API. A working MCP connection can call Data 360 APIs; those calls do not provision the identity
-used to connect. These checks are not a report of a deployment to a particular org.
+API. **After registration**, a sandbox test verified that Tooling API v68.0 can create a
+scope and assign it to the agent's generated External Client App (ECA). This is independent
+of whether Metadata API exposes `ExternalAiAgentSetup`.
 
 ## Read-only preflight
 
@@ -51,14 +52,88 @@ Assigning a permission set to a user does **not** select it on the agent. If reg
 fails with `SetupEntityAccess` / `MANAGED_INSTALLED`, check whether the selected access set
 is packaged. Try an approved, locally created custom set rather than dropping the restriction.
 
+## Scope an already registered agent via Tooling API
+
+**Verified 2026-12-22** using Salesforce's hosted `scoped-access` workflow and live
+v68.0 API responses. Both creates returned HTTP 201 with `success: true`. Read-back
+confirmed one assignment and zero rules. In the same sandbox `ExternalAiAgentSetup`
+still returned `INVALID_TYPE` after admin permission assignment and agent registration.
+This test did not verify OAuth enforcement, Data 360 restrictions or registration by API.
+
+Use a human admin session with permission to manage agent identities, not the agent's
+own session. Confirm the org, scope label, developer name, rules and exact target app
+before writing. Run SOQL as the `q` parameter on `GET /services/data/v68.0/tooling/query`
+except for the **Data API** lookup below. Substitute verified values, not literal placeholders.
+
+1. List scopes. Stop on an error. Do not overwrite a matching scope or assume its rules.
+
+   ```sql
+   SELECT Id, DeveloperName, MasterLabel FROM ScopedAccess ORDER BY DeveloperName
+   ```
+
+2. Resolve the registered agent's ECA via **Data API** `GET /services/data/v68.0/query`.
+   Require exactly one match. Use its **record Id**, not the OAuth consumer key, agent
+   user ID or permission set ID. For a dedicated access set, cross-check that its
+   `SetupEntityAccess` row for `ExternalClientApplication` points to the same Id.
+
+   ```sql
+   SELECT Id, DeveloperName, MasterLabel FROM ExternalClientApplication
+   WHERE MasterLabel = '<AGENT_LABEL>'
+   ```
+
+3. Check for a binding before creating a scope and again before assigning it. If the
+   intended scope is already bound, verify it instead of repeating the write. Stop for
+   approval if another scope is bound: unassigning it removes the restriction.
+
+   ```sql
+   SELECT Id, ScopedAccessId, PrincipalId FROM ScopedAccessAssignment
+   WHERE PrincipalId = '<ECA_RECORD_ID>'
+   ```
+
+4. For a new scope, `POST /services/data/v68.0/tooling/sobjects/ScopedAccess`:
+
+   ```json
+   {"MasterLabel":"<SCOPE_LABEL>","DeveloperName":"<SCOPE_API_NAME>"}
+   ```
+
+   Check `success` and read `GET /services/data/v68.0/tooling/sobjects/ScopedAccess/<SCOPE_ID>`
+   using the returned `id`. Verify both names and the full rule list before binding.
+
+   ```sql
+   SELECT Id, Effect, Action, Resource, Component FROM ScopedAccessRule
+   WHERE ParentId = '<SCOPE_ID>'
+   ```
+
+   For a default-deny test with no object exceptions, expect **zero rules**. Stop on
+   unexpected rules. Salesforce's workflow says governed objects are denied without an
+   Allow **once assigned**; do not add a wildcard Deny. An unassigned scope does nothing.
+
+5. `POST /services/data/v68.0/tooling/sobjects/ScopedAccessAssignment`:
+
+   ```json
+   {"ScopedAccessId":"<SCOPE_ID>","PrincipalId":"<ECA_RECORD_ID>"}
+   ```
+
+   Check `success`. Repeat step 3 and require exactly one row with both expected IDs.
+   Reverse the filter to `WHERE ScopedAccessId = '<SCOPE_ID>'` to verify the intended
+   apps only, then recheck the rules. After an ambiguous response read back before retrying.
+   If the assignment is missing, the agent is still unscoped. If Salesforce rejects an
+   agent-context write, stop and hand off to a human admin.
+
+6. Verify effective access separately through the registered agent's OAuth session.
+   In a sandbox, compare a harmless read of a known governed object with the same user's
+   baseline. An admin read-back alone cannot prove enforcement. Do not infer a blanket
+   block on Setup, Data 360 or data spaces: Data 360 scoping requires separate enablement,
+   and no data space rules does not restrict data spaces.
+
 ## Keep these steps with the admin
 
 - **Standard server:** use [Setup → API Catalog → MCP Servers](https://help.salesforce.com/s/articleView?id=platform.headless_toolkit_app_org_prep.htm&type=5).
   A custom `McpServerDefinition` is not evidence of a standard server activation API.
   `sf agent mcp create` configures an external server for an agent, the opposite direction.
-- **Identity and scope:** [register and apply the scope](https://help.salesforce.com/s/articleView?id=platform.headless_toolkit_app_register_third_party_agents.htm&type=5)
-  in Headless Toolkit. No supported public Connect REST registration or scope-assignment
-  operation was verified. Do not script browser-internal Setup requests.
+- **Identity:** [register in Headless Toolkit](https://help.salesforce.com/s/articleView?id=platform.headless_toolkit_app_register_third_party_agents.htm&type=5).
+  Prefer assigning a pre-created scope during registration to avoid an unscoped interval.
+  Do not script browser-internal Setup requests or edit the generated ECA.
 - **Credentials:** [reauthenticate in Agent Identity](https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/client-connection-overview.html)
   to copy the key. Client configuration can be templated locally, but the user's OAuth
   authorization and verification are still required. A Salesforce CLI login is not that grant.

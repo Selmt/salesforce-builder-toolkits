@@ -87,12 +87,17 @@ Cursor's client ID is not registration.
 
 ## Automation boundary (2026-12-22)
 
-Use [the API and CLI checks](AUTOMATION.md) for permission sets and metadata discovery.
-Use Setup for standard server activation and Headless Toolkit for registration, scope assignment
-and key retrieval. No end-to-end public provisioning workflow was verified.
+Use Setup for standard server activation and Headless Toolkit for registration and key retrieval.
+For an already registered agent, [Tooling API v68.0 can create and assign a scope](AUTOMATION.md#scope-an-already-registered-agent-via-tooling-api).
+Verify both the stored assignment and actual access through the registered client. The API
+test covered configuration, not end-to-end provisioning or runtime enforcement.
 
 ## Conflicting guidance
 
+- **Corrected 2026-12-22:** scope assignment does not require the app UI. The Salesforce
+  `scoped-access` workflow and sandbox read-back confirmed `ScopedAccessAssignment` via
+  Tooling API even when `ExternalAiAgentSetup` was unavailable through Metadata API.
+  This does not establish a registration API.
 - **Superseded 2026-12-08:** deploy four `Data_360_REST` files, add `mcp_api` manually,
   then retrieve a consumer key. The [legacy XML](legacy-eca/) is for comparison with existing
   deployments only. Neither a Connected App nor redeploying those files registers an agent.

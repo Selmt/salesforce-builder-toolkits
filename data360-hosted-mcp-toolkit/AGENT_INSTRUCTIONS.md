@@ -12,7 +12,9 @@ client-credentials integration or an external MCP server for Agentforce to consu
    registration works. Preserve existing connections until a replacement is tested and approved.
 3. Verify prerequisites, admin permissions and server activation. Have the admin register through
    Headless Toolkit → Secure → Agent Identity. Check the end-user permission set and a narrow
-   assigned scope before use. If blocked, report the missing prerequisite; do not broaden access.
+   assigned scope before use. For an already registered agent, follow [Tooling API scope assignment](AUTOMATION.md#scope-an-already-registered-agent-via-tooling-api).
+   Verify the generated app's record ID, rules and binding. Do not silently replace an existing
+   scope or treat an unassigned scope as protection. If blocked, do not broaden access.
 4. For Cursor Desktop use local machine, Salesforce OAuth with PKCE and the actual redirect URI.
    Merge only the intended entry: exact server URL and registered consumer key as `auth.CLIENT_ID`.
    No secrets, tokens, config dumps or credentials in chat or git. Do not reuse one agent's key
