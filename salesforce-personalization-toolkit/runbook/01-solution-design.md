@@ -71,3 +71,27 @@ Design decisions:
 - Recommendations: one item data graph per recommendable item type, with every field the content
   schema should return; engagement signals and metrics for objective recommenders, experiments and
   attribution (`00-product-map.md`).
+
+## 6. Connector choice and dynamic-site patterns (2026-12-22)
+
+- **Standard Website connector vs GA4 Web SDK connector:**
+  - The GA4 connector subscribes to `window.dataLayer` and only maps a fixed set of GA4 recommended
+    and auto-collected event names (`page_view`, `view_item`, `select_item`, `add_to_cart`,
+    `generate_lead`, `search`, etc.). It does not read non-GA4 data layers (such as Adobe `eVars`).
+  - Before choosing it, verify in browser DevTools (after accepting consent) that the site actually
+    fires GA4 (`G-` / `/g/collect`) and pushes GA4-shaped events to `window.dataLayer`. Many sites
+    load GTM only for ad tags (Floodlight / Google Ads) while running Adobe Analytics.
+  - The GA4 connector treats objects generically rather than matching a custom personalization data
+    model (multi-step configurators, custom product attributes, comparisons), and still requires
+    deploying `c360a.min.js` plus sitemap-level consent and `partyIdentification`.
+  - Use the **standard Website connector** whenever the site has a non-GA4 data layer or needs a
+    tailored personalization schema.
+- **SPAs and dynamic sites:**
+  - Prefer a stable data layer over CSS selectors, and freeze page-type names before building
+    personalization experiences.
+  - On SPA flows where URL and data layer change without a full reload, trigger
+    `SalesforceInteractions.reinit()` on route change or watch a composite data-layer signature.
+    Avoid fragile DOM selector replacement inside React apps; prefer CMS content zones on
+    server-rendered pages or data-driven decisions.
+- **Headless CMS and inventory APIs:** the Web SDK captures visitor behaviour, not content or
+  catalog metadata. Ingest CMS/catalog records via a Data 360 connector or feed.

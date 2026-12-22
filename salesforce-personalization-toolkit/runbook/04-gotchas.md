@@ -26,3 +26,8 @@
 | Experience create 400 "Unrecognized field substitutions" | Field name differs from docs | Omit; template defaults apply. |
 | Sitemap/experience change not visible on the site | Beacon CDN `max-age=120` | Wait 2 minutes before browser tests. |
 | Shell env (token, instance) lost between calls | Each agent shell call may start clean | Source a helper script at the start of every call. |
+| GA4 Web SDK connector ingests nothing or skips site events (2026-12-22) | Site loads GTM only for ad tags (Floodlight / Google Ads) or stores events in a non-GA4 data layer (e.g. Adobe `eVars`); GA4 connector only maps fixed GA4 `window.dataLayer` event names | Verify `/g/collect` and GA4 `window.dataLayer` pushes with consent accepted; otherwise use the standard Website connector. |
+| Beacon blocked on a subdomain app (booking, configurator, checkout) (2026-12-22) | Subdomain CSP `script-src` / `connect-src` blocks `cdn.c360a.salesforce.com` or the tenant endpoint | Check CSP on every subdomain host, not just `www`. Nonce is supported; `unsafe-eval` is still required by the SDK (or use server-side API). |
+| SPA choice events carry the previous selection's values (2026-12-22) | Watcher/listener reads the data layer before the SPA finishes updating it | Delay choice reads (~600 ms) and treat the summary/completion step as the authoritative snapshot. |
+| Duplicate personalization block after browser Back (2026-12-22) | bfcache restores a page with an "Add Before an Element" placement | Guard against duplicate injection or avoid "Add Before an Element" where bfcache applies. |
+| MC Next embed code drops custom web events (2026-12-22) | Events without `websitePublicationId` are dropped | Include `websitePublicationId` when using the MC Next embed path. |

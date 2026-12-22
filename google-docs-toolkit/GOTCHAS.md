@@ -41,6 +41,7 @@ Each item was hit while building a client document (October 2026).
 | `inspect_doc_structure` returns zero elements | The doc has tabs and no `tab_id` was given | Pass `tab_id: "t.0"` |
 | An in-place rebuild is too large for one `batch_update_doc` call (about 95 KB for a 34,000-character doc) | The ops file cannot be handed to the tool from disk; the MCP sandboxes do not whitelist Google Workspace tools (2026-11-03) | Send the `insert_text` op alone, then the style ops in batches of about 110 (12 to 15 KB each). Before styling, check the reported document length equals 1 + UTF-16 length of the text + 1; a mismatch means the text did not arrive exactly and every style index would be wrong |
 | A table lands in the wrong place during a rebuild | `create_table_with_data` calls sent in parallel can execute in any order; a lower table inserted first shifts the index of the one below (2026-11-03) | Insert tables one call at a time, bottom-up, then check with `inspect_doc_structure` that the tables appear in the planned order and sizes |
+| Document explodes to hundreds of pages (one line per page) after `update_paragraph_style` | `line_spacing` in `batch_update_doc` takes a multiplier (`1.15`), not a percentage (`115`); passing `115` sets 115× line spacing (2026-12-22) | Always pass a decimal multiplier (e.g. `1.15`, `1.08`). Verify layout by exporting a temporary PDF (`export_doc_to_pdf`), checking page count with `pdftotext`, then trashing the temporary PDF |
 
 ## Housekeeping
 
