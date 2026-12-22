@@ -3,7 +3,7 @@
 
 Cursor keeps servers under `mcpServers` in ~/.cursor/mcp.json; VS Code wants them under
 `servers` with an explicit `type`, and spells OAuth as `oauth.clientId` where Cursor uses
-`auth.CLIENT_ID`. Servers added by hand in VS Code (names not present in Cursor) are kept.
+`auth.CLIENT_ID`. Salesforce hosted MCP registrations and VS Code-only entries are kept as-is.
 
 Usage: sync_mcp_to_vscode.py [--dry-run]
 """
@@ -13,6 +13,8 @@ import os
 import shutil
 import sys
 from datetime import datetime
+
+from agent_identity import syncable_servers
 
 CURSOR = os.path.expanduser('~/.cursor/mcp.json')
 VSCODE = os.path.expanduser('~/Library/Application Support/Code/User/mcp.json')
@@ -41,12 +43,15 @@ def convert(cfg):
 
 def main():
     dry = '--dry-run' in sys.argv
-    src = json.load(open(CURSOR)).get('mcpServers', {})
+    with open(CURSOR) as f:
+        src = json.load(f).get('mcpServers', {})
 
     existing = {}
     if os.path.exists(VSCODE):
-        existing = json.load(open(VSCODE))
+        with open(VSCODE) as f:
+            existing = json.load(f)
     servers = dict(existing.get('servers', {}))
+    src = syncable_servers(src, servers)
 
     added, updated = [], []
     for name, cfg in src.items():
@@ -59,11 +64,11 @@ def main():
     kept = sorted(set(servers) - set(src))
 
     result = {**existing, 'servers': dict(sorted(servers.items()))}
-    print(f'{len(src)} Cursor servers -> {VSCODE}')
-    print(f'  added {len(added)}, updated {len(updated)}, VS Code-only kept {len(kept)}')
+    print(f'{len(src)} eligible Cursor servers -> {VSCODE}')
+    print(f'  added {len(added)}, updated {len(updated)}, kept {len(kept)}')
     for n in kept:
         print(f'    kept: {n}')
-    if dry:
+    if dry or not src:
         return
 
     if os.path.exists(VSCODE):

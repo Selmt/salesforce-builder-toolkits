@@ -29,7 +29,7 @@ older skills or notes.
 | Semantic data models: relationships, calculated measures/dimensions, metrics, logical views, semantic queries, AI readiness | `data360-semantic-layer-toolkit/` |
 | Semantic enrichments (business-rule statements for the Data Q&A agent) | `data360-semantic-enrichments-toolkit/` |
 | Row-level security, data governance policies, Policy Builder | `data360-governance-toolkit/` |
-| Connecting Cursor to the hosted Data 360 MCP server | `data360-hosted-mcp-toolkit/` |
+| Salesforce hosted MCP (including Data 360), Headless Toolkit App, third-party Agent Identity, agent scopes, Cursor OAuth, legacy ECA migration and registration API checks | `data360-hosted-mcp-toolkit/` (start with `README.md`; automation: `AUTOMATION.md`) |
 | Standard DMO names, Connect REST endpoints and the OpenAPI spec | `data360-reference/` |
 
 ### Agentforce & Coworker

@@ -98,3 +98,10 @@ old statement is kept here as superseded.
   Developer Tools.
 - **Superseded:** "changeable later from the Custom Code tab" (`SETUP.md` §1).
 
+### 3. Hosted MCP registration
+
+- **Current (2026-12-22):** [register the agent in Headless Toolkit](https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/setup-overview.html).
+  Use the generated client ID and the server URL from Setup. See [SETUP.md §3](SETUP.md#3-rest--mcp-access).
+- **Superseded:** manually create a `Data_360_MCP` ECA with the MCP scope and register
+  three callbacks. This change does not replace the REST client-credentials flow for CI.
+

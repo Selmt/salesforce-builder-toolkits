@@ -4,10 +4,8 @@
 add-json rather than `add`: the -e/-H flags on `add` are variadic and swallow the
 server name that follows them.
 
-Only servers Claude Code doesn't already have are added; existing entries are never
-overwritten. OAuth servers get a fixed callback port because Salesforce External Client
-Apps only accept pre-registered redirect URIs, and 8787 is the one already registered
-for Cursor (http://localhost:8787/callback).
+Only missing entries are added. Salesforce hosted MCP requires a separate agent
+registration and is skipped. Other OAuth entries retain the fixed callback port.
 
 Usage: sync_mcp_to_claude.py [--dry-run]
 """
@@ -18,6 +16,8 @@ import shutil
 import subprocess
 import sys
 from datetime import datetime
+
+from agent_identity import syncable_servers
 
 CURSOR = os.path.expanduser('~/.cursor/mcp.json')
 CLAUDE = os.path.expanduser('~/.claude.json')
@@ -40,10 +40,12 @@ def command_for(name, cfg):
 
 def main():
     dry = '--dry-run' in sys.argv
-    src = json.load(open(CURSOR)).get('mcpServers', {})
-    have = set(json.load(open(CLAUDE)).get('mcpServers', {}))
+    with open(CURSOR) as f:
+        src = syncable_servers(json.load(f).get('mcpServers', {}))
+    with open(CLAUDE) as f:
+        have = set(json.load(f).get('mcpServers', {}))
     todo = [n for n in src if n not in have]
-    print(f'{len(todo)} of {len(src)} Cursor servers missing from Claude Code user scope')
+    print(f'{len(todo)} of {len(src)} eligible Cursor servers missing from Claude Code user scope')
     if dry or not todo:
         for n in todo:
             print('  would add', n)

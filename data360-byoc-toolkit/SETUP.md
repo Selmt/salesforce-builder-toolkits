@@ -103,42 +103,20 @@ BYOC provisioning is pure REST under `/services/data/vXX.0/ssot/`. The official
 Connect REST API documentation for creating, deploying and running Code
 Extensions now lives under **"Data Custom Code"**.
 Check it before relying on the endpoints in this toolkit; the runbook §8 recipe
-was worked out before those docs existed. Two access patterns, each via an
-**External Client App** (Connected Apps can't be created as of Spring '26):
+was worked out before those docs existed. Keep the two authorization flows separate.
 
-| App | Flow | Used by | Scopes |
-|---|---|---|---|
-| `Data_360_MCP` | Auth code + PKCE | Cursor via hosted Data 360 MCP | `MCP`, `RefreshToken` |
-| `Data_360_Rest_API` | Client credentials | scripts / ad-hoc REST | `Api`, `RefreshToken`, `CDPQuery`, `SFApiPlatform`, `CDP` |
+### Hosted MCP (Cursor, 2026-12-22)
 
-### Hosted MCP (Cursor)
-
-`~/.cursor/mcp.json` — native `url` + `auth`, **not** `npx mcp-remote`:
-
-```json
-{
-  "data360-<org>": {
-    "auth": { "CLIENT_ID": "<consumer key of the ECA>" },
-    "url": "https://api.salesforce.com/platform/mcp/v1/sandbox/data/data360"
-  }
-}
-```
-
-The `/sandbox/` segment distinguishes sandbox from production. Register all three
-Cursor callback URLs on the ECA (port 8787 is fixed, can't be overridden from
-`mcp.json`):
-
-```
-http://localhost:8787/callback
-cursor://anysphere.cursor-mcp/oauth/callback
-https://www.cursor.com/agents/mcp/oauth/callback
-```
-
-Before authorizing: log in to the target org in your default browser, log out of
-other Salesforce orgs. See the Salesforce Hosted MCP Servers developer guide for
-the full ECA settings and error table.
+Activate Data 360 under API Catalog → MCP Servers. [Register and scope the agent](https://help.salesforce.com/s/articleView?id=platform.headless_toolkit_app_register_third_party_agents.htm&type=5)
+in Headless Toolkit. Salesforce creates the ECA. For Cursor Desktop use local OAuth + PKCE,
+the actual redirect URI and the registered agent's consumer key as `auth.CLIENT_ID`.
+Copy the URL from Setup; see the [Data 360 server reference](https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/data360-mcp.html)
+and the [hosted MCP toolkit](../data360-hosted-mcp-toolkit/README.md) for examples and migration.
 
 ### Client-credentials REST (scripts / CI)
+
+The separate `Data_360_Rest_API` ECA uses client credentials for scripts / ad-hoc REST
+(`Api`, `RefreshToken`, `CDPQuery`, `SFApiPlatform`, `CDP`). It is not the agent registration.
 
 Credentials live in a gitignored `.env` as a `D360_<TAG>_*` block. For
 `datacustomcode deploy`, env vars take precedence over the SDK's stale

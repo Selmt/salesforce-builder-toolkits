@@ -1,13 +1,25 @@
 # MCP sync
 
-Two scripts that copy the MCP server definitions from Cursor (`~/.cursor/mcp.json`) to other
-clients, so a server configured once in Cursor also works in Claude Code and VS Code. They only
-read Cursor's file; they never change it.
+Two scripts copy eligible MCP server definitions from Cursor (`~/.cursor/mcp.json`) to
+Claude Code and VS Code. They only read Cursor's file; they never change it.
+
+## Salesforce hosted MCP (2026-12-22)
+
+Keep `agent_identity.py` beside the scripts. Both skip `api.salesforce.com/platform/mcp/`
+URLs, including sandbox, custom and My Domain routes, and preserve existing destination
+registrations. If a different proxy or alias is used, check it manually before sync.
+Review previously copied entries: skipping them does not migrate or revoke them.
+
+**Conflicting guidance:** copying Cursor's client ID and matching its callback port does
+not register a different agent. [Register each agent in Headless Toolkit](https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/setup-overview.html)
+with its own redirect, access and scope. See the [hosted MCP guide](../data360-hosted-mcp-toolkit/README.md).
+
+## Other servers
 
 | Script | Reads | Writes | Behaviour |
 |---|---|---|---|
-| `sync_mcp_to_claude.py` | `~/.cursor/mcp.json`, `~/.claude.json` | `~/.claude.json` (through `claude mcp add-json -s user`), plus a timestamped `~/.claude.json.<YYYYmmddHHMMSS>.bak` | Adds only servers Claude Code doesn't have yet at user scope. Existing entries are never overwritten. OAuth servers (`auth.CLIENT_ID`) get `callbackPort` 8787, the redirect URI already registered on Salesforce External Client Apps for Cursor. |
-| `sync_mcp_to_vscode.py` | `~/.cursor/mcp.json`, VS Code's user `mcp.json` | `~/Library/Application Support/Code/User/mcp.json` (mode `0600`), plus a timestamped `.bak` of the previous file | Mirrors every Cursor server into VS Code's `servers` block, converting the format (`type`, `auth.CLIENT_ID` → `oauth.clientId`). Overwrites entries with the same name; keeps servers that exist only in VS Code. |
+| `sync_mcp_to_claude.py` | `~/.cursor/mcp.json`, `~/.claude.json` | `~/.claude.json` (through `claude mcp add-json -s user`), plus a timestamped `~/.claude.json.<YYYYmmddHHMMSS>.bak` | Adds only missing user-scope servers. Existing entries are never overwritten. OAuth servers (`auth.CLIENT_ID`) get `callbackPort` 8787. |
+| `sync_mcp_to_vscode.py` | `~/.cursor/mcp.json`, VS Code's user `mcp.json` | `~/Library/Application Support/Code/User/mcp.json` (mode `0600`), plus a timestamped `.bak` of the previous file | Converts eligible entries (`type`, `auth.CLIENT_ID` → `oauth.clientId`), updating same-name entries and keeping servers that exist only in VS Code. |
 
 Both handle URL servers (`http`, or `sse` when `transport` is `sse`, with `headers`) and stdio
 servers (`command`, `args`, `env`; the VS Code script also copies `envFile` and `cwd`).

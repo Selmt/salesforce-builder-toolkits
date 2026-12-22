@@ -1,85 +1,103 @@
-# Data 360 hosted MCP toolkit
+# Salesforce hosted MCP: Cursor and Data 360
 
-Connects Cursor to the Salesforce **hosted** Data 360 MCP server
-(`api.salesforce.com/platform/mcp/v1/.../data/data360`). It contains the External Client App
-(ECA) metadata that the server needs and the steps to enable it in an org. Cursor
-authenticates per user through OAuth with PKCE, so no secret is stored anywhere.
+**Reviewed 2026-12-22.** For new hosted MCP connections, register the third-party agent in the
+[Headless Toolkit App](https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/setup-overview.html).
+Salesforce creates the External Client App (ECA) with MCP access behind the scenes. Do not create
+or edit that ECA yourself. Cursor Desktop still uses native OAuth with PKCE.
 
-For the older local-jar MCP with client credentials, see
-`../data360-contextengine-toolkit/MCP_SETUP.md`.
+## Existing connections
 
-## Contents
+- **Salesforce MCP Server and Metadata Grounding** already require registration. The
+  [Headless 360 beta retires 2027-03-08](https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/salesforce-mcp-server.html).
+  Activate the GA Salesforce server, register the agent and change **both** URL and client ID.
+  This is not a rename of the dedicated Data 360 server.
+- **Other existing MCP-enabled ECAs** can continue on compatible servers during transition.
+  Migrate before **2027-12-08**, the [technical cutoff](https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/setup-overview.html).
+  [Registration obligations](https://help.salesforce.com/s/articleView?id=005360285&language=en_US&type=1)
+  can be earlier: for personal agents, check 2027-03-08 for purchases/renewals on or after
+  2026-12-08, otherwise check renewal. Do not use the technical cutoff as a contractual deadline.
+- Inventory the org, agent, owner, users and server URL. Register and test a separate entry
+  before retiring the old one. After a sandbox refresh, recheck registration, scope, assignments,
+  server and key. Never delete a working ECA as a migration step without approval.
 
-| Path | What it is |
-|---|---|
-| `force-app/main/default/externalClientApps/Data_360_REST.eca-meta.xml` | The app itself (label `Data 360 REST`, local distribution). |
-| `force-app/main/default/extlClntAppOauthSettings/Data_360_REST_oauth.ecaOauth-meta.xml` | OAuth scopes: `MCP, RefreshToken` (shown as `mcp_api` + `refresh_token` in Setup). |
-| `force-app/main/default/extlClntAppGlobalOauthSets/Data_360_REST_glbloauth.ecaGlblOauth-meta.xml` | The three Cursor callback URLs, PKCE required, consumer secret optional (Cursor is a public client), JWT-based tokens on. |
-| `force-app/main/default/extlClntAppOauthPolicies/Data_360_REST_oauthPlcy.ecaOauthPlcy-meta.xml` | All users may self-authorize; refresh tokens last 365 days and rotate. |
-| `AGENT_INSTRUCTIONS.md` | Hard rules and order of work to give an AI agent. |
+## Prepare each org
 
-## Quick start
+Follow [Prepare Your Org](https://help.salesforce.com/s/articleView?id=platform.headless_toolkit_app_org_prep.htm&type=5).
 
-1. Copy `force-app/` into the customer project and replace the placeholder `<contactEmail>` (`USER@example.com`) in
-   `Data_360_REST.eca-meta.xml` to your own address.
-2. Confirm the target org (`.sf/config.json` or `sf org list`), then deploy all four files
-   together, once per org:
+1. In production verify usage-based billing, an active contract, Flex Credits and Digital Wallet.
+   Developer Edition and sandboxes skip the Flex Credits/Wallet check. Confirm Data 360 is on
+   in all cases. For Agent Tracing (Beta), enable tracing spans in Agent Observability.
+2. Assign **Manage Headless Toolkit** to the registering admin (not assigned by default).
+   This is different from the permission set that authorizes end users.
+3. Setup → API Catalog → MCP Servers → Salesforce Servers: activate only the servers needed.
+   Copy the URL from the server details, including any My Domain routing. If the tab is
+   missing, ask Salesforce Support to check `MCPService_Permission`.
+4. For Data 360, check the license, API v66.0+ and the user's access (View Data 360 for
+   reads, Manage Data 360 for configuration). Check the intended data space separately.
 
-   ```bash
-   sf project deploy start --source-dir force-app -o <org-alias> --wait 10
-   ```
+## Register and scope
 
-3. In each org (manual steps):
-   - Setup → API Catalog → MCP Servers → enable the **Data 360** server.
-   - The user who connects needs Data Cloud access in that org.
+1. [Plan the agent](https://help.salesforce.com/s/articleView?id=platform.headless_toolkit_app_plan_agent.htm&type=5).
+   Confirm a job-based name, accountable owner, intended users and required operations. Prepare
+   a dedicated custom permission set for those users. In Agent Access, pre-create a scope:
+   **Block most data access by default**, review exceptions and allow only required operations.
+2. Headless Toolkit → Secure → Agent Identity → **Register an Agent**. Set the name and
+   Managed By. For Cursor Desktop choose **On each user's local machine** → **With Salesforce
+   (OAuth)**. Use the exact redirect URI sent by the client: `http://localhost:8787/callback`
+   on recent versions, `cursor://anysphere.cursor-mcp/oauth/callback` on some older versions.
+   Enter both if supported. For a hosted client use its provider's redirect and secret handling.
+3. Select the user permission set. OAuth makes it optional, but omitting it allows org-wide
+   self-authorization. Enterprise-Managed Authorization requires a configured IdP and a permission set.
+4. Assign the scope. The permission set controls **who**; the scope limits **what** within
+   the user's rights. It cannot grant missing permissions. If creating a scope inline, registration
+   happens first: finish **Create and Apply** and verify the assignment before connecting.
+   Without a scope the agent can use the user's full access.
+5. Verify the owner, users and scope in [Agent Identity](https://help.salesforce.com/s/articleView?id=platform.headless_toolkit_app_register_third_party_agents.htm&type=5).
+   Open **Consumer Key and Secret**, reauthenticate, and for a local client copy **only the
+   consumer key**. Never put secrets, tokens or real org configuration in source control.
 
-   Then fetch the consumer key with the CLI (no Setup clicks). Retrieve into `/tmp` so the
-   org-generated key never lands in the project or git:
+## Connect and verify
 
-   ```bash
-   sf project retrieve start --metadata "ExtlClntAppGlobalOauthSettings:Data_360_REST_glbloauth" \
-     -o <org-alias> --target-metadata-dir /tmp/eca --unzip
-   rg -o '<consumerKey>[^<]+' /tmp/eca
-   ```
-4. Add one entry per org to `~/.cursor/mcp.json`:
+Merge the applicable entry into `mcpServers` in `~/.cursor/mcp.json`. Use the registered
+agent's key for that org. The [Data 360 reference](https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/data360-mcp.html)
+gives these examples; prefer the exact URL shown in Setup.
 
-   ```json
-   "data360-<customer>-prod": {
-     "url": "https://api.salesforce.com/platform/mcp/v1/data/data360?tenant=<customer>",
-     "auth": { "CLIENT_ID": "<consumer key from prod>" }
-   },
-   "data360-<customer>-sandbox": {
-     "url": "https://api.salesforce.com/platform/mcp/v1/sandbox/data/data360?tenant=<customer>-sandbox",
-     "auth": { "CLIENT_ID": "<consumer key from sandbox>" }
-   }
-   ```
+```json
+{
+  "mcpServers": {
+    "data360-prod": {
+      "url": "https://api.salesforce.com/platform/mcp/v1/data/data360",
+      "auth": { "CLIENT_ID": "<registered-agent-key-prod>" }
+    },
+    "data360-sandbox": {
+      "url": "https://api.salesforce.com/platform/mcp/v1/data/sandbox/data360",
+      "auth": { "CLIENT_ID": "<registered-agent-key-sandbox>" }
+    }
+  }
+}
+```
 
-   Production URLs have no `sandbox/` segment. The `?tenant=` suffix follows the existing
-   entries and keeps two entries for the same server distinct.
-5. Before the first connect, log out of other Salesforce orgs in the default browser and log in
-   to the target org. Then enable the server in Cursor Settings → MCP and approve the OAuth
-   prompt.
+In [Cursor → Tools & MCP](https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/cursor.html)
+enable the entry and authorize in the intended org. For a redirect mismatch compare the actual
+callback with the registered one. Verify Data 360 exposes `search`, `payload_examples` and
+`execute`. Discover a read-only operation, inspect its example and list an authorized resource
+in the expected data space. Verify restrictions with a safe out-of-scope read in a test org.
+Tool discovery alone does not prove data access. Register other agents separately; copying
+Cursor's client ID is not registration.
 
-## Gotchas
+## Automation boundary (2026-12-22)
 
-- **An interrupted deploy can still land.** Stopping `sf project deploy start` locally does not
-  cancel the server-side deploy. Run `sf project deploy report --use-most-recent -o <org>` to
-  check. To remove a wrongly named app, deploy a `destructiveChanges.xml` that lists all four
-  types (policies, OAuth settings, global OAuth settings, then the app) with an empty
-  `package.xml`.
-- **Connected Apps don't work.** The hosted MCP servers accept only External Client Apps.
-- **`redirect_uri_mismatch` or `OAUTH_APPROVAL_ERROR_GENERIC`** means a Cursor callback URL is
-  missing. All three in the global OAuth settings file are required.
-- **After a sandbox refresh**, check that the app still exists and re-copy its consumer key
-  into `mcp.json`. Redeploy if the app is missing.
-- **`Property 'isDPopEnabled' not valid in version 66.0`** (2026-10-21, sandbox deploy). The
-  global OAuth settings file no longer sets `isDPopEnabled`; add it back only when deploying at an
-  API version that accepts it. The follow-on "enter an OAuth link" error on the OAuth settings file
-  is a consequence of the same failure, not a separate problem.
-- **Name clash with a client-credentials app.** This app is called `Data_360_REST`, the same name
-  DevOps projects tend to use for their client-credentials app (`../data360-devops-toolkit/runbook/rest-auth.md`).
-  If the org needs both, rename this one (e.g. `Data_360_Hosted_MCP`) in all four files and their
-  `externalClientApplication` references before deploying.
-- **Production deploys run Apex tests.** `NoTestRun` is refused in production, and a customer's
-  failing tests then block this metadata-only deploy. Use `--test-level RunRelevantTests`, which
-  runs none for these four files.
+Use [the API and CLI checks](AUTOMATION.md) for permission sets and metadata discovery.
+Use Setup for standard server activation and Headless Toolkit for registration, scope assignment
+and key retrieval. No end-to-end public provisioning workflow was verified.
+
+## Conflicting guidance
+
+- **Superseded 2026-12-08:** deploy four `Data_360_REST` files, add `mcp_api` manually,
+  then retrieve a consumer key. The [legacy XML](legacy-eca/) is for comparison with existing
+  deployments only. Neither a Connected App nor redeploying those files registers an agent.
+- **Callbacks and routes:** three callback URLs are not universally required. The generic
+  sandbox prefix in the Cursor guide differs from the product-specific Data 360 example.
+  Use the actual client redirect and server URL, not a guessed path or a `?tenant=` routing trick.
+- This change does not replace the separate client-credentials flow for non-agentic REST
+  scripts or the older local JAR MCP setup.
