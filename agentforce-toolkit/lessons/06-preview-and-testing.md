@@ -184,6 +184,26 @@ const traces = await agent.preview.getAllTraces();
   actions in a real messaging session (live service-agent clone, Oct 2026). This agrees with the
   official Agent Script distinction between an unassigned value (`None`) and an empty string.
 
+### Agentforce Grid as a regression sheet (own run, 2026-12-23)
+
+Grid can ask a published service agent a fixed list of questions (AgentTest column) and keep the answers in a sheet
+people can open. REST base: `/services/data/v66.0/public/grid`. What to know before scripting it:
+
+- **Add all text columns first, fill them, delete the empty rows, then add the AgentTest column.** Each added column can
+  create about 200 empty rows, and empty rows never finish, so a "wait until all complete" loop must skip them.
+- **To ask again, delete the AgentTest column and add it again.** `trigger-row-execution` (`RUN_ROW` and
+  `RUN_SELECTION`) returned 204 and did nothing on a finished column; `reprocess` set every row to
+  "The agent under test failed during the simulated conversation" although the agent answered in preview.
+- **The sheet data returns about 255 characters per answer.** Read the full text from
+  `/worksheets/{ws}/columns/{col}/data`: `fullContent.content.agentMessage.message`, with `citedReferences` beside it.
+- **Score long answers outside Grid and paste the result back.** Formulas insert the answer as raw text (quotes and line
+  breaks break them) and stop at 3,900 characters. `RESPONSE_MATCH` and `BOT_RESPONSE_RATING` returned HTTP 422 on this
+  agent; `LATENCY_ASSERTION` worked.
+- **Read every failed answer before blaming the agent.** A "must not say" pattern also matched a correct refusal
+  ("does not confirm whether she has ...").
+- Run safety questions several times. The platform `Inappropriate_Content` topic refused a swallowed-battery question once
+  and let it through in later runs.
+
 ### Automated evals before every publish (Nov 2026)
 
 A small case file plus a runner over `sf agent preview` catches regressions that a manual audit misses. Copy

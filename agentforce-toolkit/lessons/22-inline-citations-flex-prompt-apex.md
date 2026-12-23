@@ -180,6 +180,13 @@ actions:
 - **Retest after a minute.** A question asked seconds after activating the new retriever version still returned links
   without the passage; the same question shortly after had them.
 
+### 6. Checking verbatim quotes: footnote asterisks (own run, 2026-12-23)
+
+If Apex checks that a quoted claim matches the stored wording, normalise both sides the same way. Removing Markdown `**` only
+from the answer rejects every claim whose own footnote mark is `**`, and the user sees "no answer" for a correct quote.
+Accept the quote if it matches either as written or with `**` removed on both sides, and add a test with a `**` footnote.
+A vector-only retriever also does not find a claim by its ID; use hybrid search if people ask by ID.
+
 ## Conflicting guidance
 
 | Approach | Use when | Limitation |
