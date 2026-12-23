@@ -268,7 +268,8 @@ A small case file plus a runner over `sf agent preview` catches regressions that
 
 - **A router can answer by itself.** Once in about 30 runs a "child swallowed a battery" question got a generic crisis message and no
   action was called. "Always call go_to_<subagent>" was not enough; adding "Never reply to the message yourself, not even for an
-  emergency" gave 32 of 32 correct answers. In the trace, check that the knowledge action ran.
+  emergency" was added and it did not come back in 32 safety previews. It was seen only once before, so that is not proof. In the
+  trace, check that the knowledge action ran.
 - **Emergency numbers came from the prompt template, not the agent** (4 of 8 template runs, none in the sources). Forbid them in the
   template first; an agent rule alone still let some through.
 - Ask each safety question at least 20 times before publishing. A single pass hides failures of a few percent.
