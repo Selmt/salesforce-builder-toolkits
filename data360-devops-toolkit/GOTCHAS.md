@@ -5,6 +5,8 @@ REST API v66.0–67.0. Where a runbook has the detail, it is named. Months are w
 
 ## Listings and reads
 
+- **`query-sql` leaves out `data` when nothing matches (2026-12-23, v66.0).** `POST /ssot/query-sql` answers
+  `returnedRows: 0` with `metadata` and `status` but no `data` key. Read it as `response.get("data", [])`.
 - **Numeric retriever placeholders arrive as text (2026-12-02).** In a CustomSql retriever, `rn <= :"TopN"` works when
   you test the SQL with a literal through `query-sql`, but the agent passes `placeholder_*` values as strings and the
   runtime compares them as text (`'100' <= '20'` is true). Symptom: caps like "lines per contract" or "top N per

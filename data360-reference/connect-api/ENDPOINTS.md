@@ -1,6 +1,6 @@
 # Data 360 Connect REST API — endpoint index
 
-Generated from `cdp-connect-api-Swagger.yaml` (API version 68.0, published Thu, 26 Nov 2026 00:58:27 GMT, fetched 2026-11-26T08:59:42Z). 435 operations in 35 groups. Paths are relative to `/services/data/v{version}`.
+Generated from `cdp-connect-api-Swagger.yaml` (API version 68.0, published Wed, 23 Dec 2026 01:07:44 GMT, fetched 2026-12-23T08:32:19Z). 444 operations in 35 groups. Paths are relative to `/services/data/v{version}`.
 
 Refresh with `python3 refresh_spec.py`. For request and response bodies, look up the operation in the YAML.
 
@@ -83,7 +83,16 @@ Refresh with `python3 refresh_spec.py`. For request and response bodies, look up
 | POST | `/ssot/agentic/agent` | Create agent |
 | DELETE | `/ssot/agentic/agent/{agentIdOrApiName}` | Delete agent |
 | GET | `/ssot/agentic/agent/{agentIdOrApiName}` | Get agent |
+| GET | `/ssot/agentic/agent/{agentIdOrApiName}/context-pack-definition-associations` | Get agent context pack definition associations |
+| PUT | `/ssot/agentic/agent/{agentIdOrApiName}/context-pack-definition-associations` | Replace agent context pack definition associations |
 | GET | `/ssot/agentic/agents` | Get agents |
+| GET | `/ssot/agentic/context-pack-definitions` | Get context pack definitions |
+| POST | `/ssot/agentic/context-pack-definitions` | Create draft context pack |
+| DELETE | `/ssot/agentic/context-pack-definitions/{contextPackIdOrName}` | Delete context pack definition |
+| GET | `/ssot/agentic/context-pack-definitions/{contextPackIdOrName}` | Get context pack definition |
+| PUT | `/ssot/agentic/context-pack-definitions/{contextPackIdOrName}` | Update context pack definition |
+| POST | `/ssot/agentic/context-pack-definitions/{contextPackIdOrName}/actions/activate` | Activate context pack |
+| POST | `/ssot/agentic/context-pack-definitions/{contextPackIdOrName}/actions/validate` | Validate context pack |
 
 ## Calculated Insights
 
@@ -138,6 +147,18 @@ Refresh with `python3 refresh_spec.py`. For request and response bodies, look up
 | GET | `/ssot/data-clean-room/templates` | Get templates |
 | GET | `/ssot/data-clean-room/templates/{useCaseTemplateType}/collaborations` | Get template collaborations |
 | POST | `/ssot/data-clean-room/test-connection` | Test connection |
+
+## Code Extension
+
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/ssot/data-custom-code` | Get code extension deployments |
+| POST | `/ssot/data-custom-code` | Create code extension deployment |
+| DELETE | `/ssot/data-custom-code/{customCodeNameOrId}` | Delete code extension deployment |
+| GET | `/ssot/data-custom-code/{customCodeNameOrId}` | Get code extension deployment |
+| PATCH | `/ssot/data-custom-code/{customCodeNameOrId}` | Update code extension deployment |
+| GET | `/ssot/data-custom-code/{customCodeNameOrId}/executions` | Get code extension executions |
+| GET | `/ssot/data-custom-code/{customCodeNameOrId}/executions/{customCodeExecutionId}` | Get code extension execution |
 
 ## Communication Capping
 
@@ -205,18 +226,6 @@ Refresh with `python3 refresh_spec.py`. For request and response bodies, look up
 |---|---|---|
 | GET | `/ssot/data-actions` | Get data actions |
 | POST | `/ssot/data-actions` | Create data action |
-
-## Data Custom Code
-
-| Method | Path | Summary |
-|---|---|---|
-| GET | `/ssot/data-custom-code` | Get custom code deployments |
-| POST | `/ssot/data-custom-code` | Create custom code deployment |
-| DELETE | `/ssot/data-custom-code/{customCodeNameOrId}` | Delete custom code deployment |
-| GET | `/ssot/data-custom-code/{customCodeNameOrId}` | Get custom code deployment |
-| PATCH | `/ssot/data-custom-code/{customCodeNameOrId}` | Update custom code deployment |
-| GET | `/ssot/data-custom-code/{customCodeNameOrId}/executions` | Get custom code executions |
-| GET | `/ssot/data-custom-code/{customCodeNameOrId}/executions/{customCodeExecutionId}` | Get custom code execution |
 
 ## Data Governance
 

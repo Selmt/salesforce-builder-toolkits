@@ -76,6 +76,7 @@ Measured on a sandbox, 2026-10-24 (`runbook/moving-models.md` sections 5 and 6).
 
 | Symptom | Cause | Fix |
 |---|---|---|
+| Free text has to become a category (survey comments, reasons), and a DCSQL transform refuses `ai_classify` (sandbox, 2026-12-23, v66.0) | AI functions are not accepted in transforms | A calculated dimension `AI_CLASSIFY([Object].[Field], 'Cat A, Cat B, Other')` (also `AI_SENTIMENT`) works in the semantic engine gateway, also as an inline `calculatedField` with `ROW_GROUPING`. It is evaluated at query time, the text must be in the model, a Data 360 report cannot use it, and nobody can correct a label |
 | `mismatched input 'IS' expecting {THEN, AND, OR, ...}` | SQL `IS NULL` / `IS NOT NULL`. | `ISNULL(x)` / `NOT ISNULL(x)`; for text add `OR x = ''`. |
 | `Unsupported function: isblank` | `ISBLANK`. | `ISNULL(x) OR x = ''`. |
 | `mismatched input '[...]' expecting {AND, OR, IN, ...}` inside `COUNT(` | `COUNT(DISTINCT x)`. | `COUNTD(x)`. |
