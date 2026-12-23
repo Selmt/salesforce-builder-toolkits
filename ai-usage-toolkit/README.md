@@ -44,6 +44,12 @@ Keep your filled-in config outside this folder: it names customers.
 - **Thinking-heavy models were a third of the bill.** Opus thinking-high and xhigh, plus GPT high,
   were over half of the spend.
 
+- **Breaks are expensive in big chats (added 2026-12-23).** After a gap of 5 minutes or more, most
+  requests rewrote nearly the whole context: about 30% of Opus 5.5 medium cost, 5 Oct to 15 Nov.
+  See runbook 02, "Breaks".
+
 ## Conflicting guidance
 
-None yet.
+- **Model switching (2026-12-23).** The usage coach used to suggest switching model in the current
+  chat. Recommended now: switch with the next new chat, because a switch can rewrite the whole
+  context. Switching mid-chat still applies when the current model is stuck.

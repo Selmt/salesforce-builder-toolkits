@@ -15,6 +15,13 @@
   and `Aborted, Not Charged`. The script counts them as $0. (2026-11-17)
 - **A row is one request, not one model call.** An agent turn with many tool calls is one row, so
   `Cache Read` per row can reach millions of tokens. (2026-11-17)
+- **Finding cache rewrites.** Don't look for rows where most input is uncached: a row covers many
+  model calls, so one full rewrite followed by cheap cached steps still looks 90% cached. That test
+  put rewrites at 6% of cost; the better one gave 34% (30% after gaps of 5 minutes or more). Compare
+  cache write + fresh input with the average context per step: (all input tokens) / (steps in that
+  turn, from the transcript). A ratio of 0.7 or more means most of the context was written again.
+  Limits: requests are matched to messages by time, gaps run from message to message and include the
+  agent's working time, and summarising or a model switch also causes rewrites. (2026-12-23)
 - **Exports overlap.** Exports for different date ranges repeat rows; the script drops exact
   duplicates (date, model, total tokens, cost).
 - **The dashboard tile lags.** The monthly total on the dashboard was a few dollars below the

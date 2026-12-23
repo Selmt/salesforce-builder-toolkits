@@ -1,8 +1,9 @@
 # 02 — Reduce cost
 
 Ranked by what the data showed (2026-11-17, one user's Cursor export, Mar–Nov 2026): re-reading
-cached context was 57% of cost, writing context to the cache 34%, output 8%. Every lever below
-makes the context smaller or shorter-lived. Check each with `usage_report.py` a week or two later.
+cached context was 57% of cost, writing context to the cache 34%, output 8%. Most levers below
+make the context smaller, shorter-lived or less often rewritten. Check each with `usage_report.py`
+a week or two later.
 
 ## 1. One task per chat; start fresh instead of continuing
 
@@ -23,6 +24,31 @@ tokens (May) to 2M (November) because chats ran long and kept every tool result.
   - Reusable lessons go in a toolkit; project facts stay in the project's private repo.
 
 Check: median context per request and the ">2M re-read" share fall.
+
+### Breaks: finish before you step away
+
+After a pause the provider's prompt cache has usually expired, and the next message writes the whole
+context again at the cache-write rate (about 12 times the read rate on Opus 5.5 medium).
+
+One user's Cursor data, 5 Oct to 15 Nov 2026 (analysed 2026-12-23), by minutes since the previous
+message:
+
+| Gap | Requests that rewrote at least 70% of their context |
+|---|---|
+| 2–6 min | 13% |
+| 6–10 min | 59% |
+| 10–60 min | 73% |
+| 1–2 h | 87% |
+| over 8 h | 99% |
+
+Rewrites after gaps of 5 minutes or more were about 30% of Opus 5.5 medium cost, typically $1.60 to
+$1.80 each. With smaller contexts (from 17 Nov) a rewrite was about $0.50, from a small sample.
+
+- Finish the task or write the handoff before a break, and start the next task in a new chat.
+- Send follow-ups together while the chat is active instead of one every ten minutes.
+- For the same task, continuing after a short break is fine; the rewrite is the price of the context.
+
+These are estimates; see "Finding cache rewrites" in `GOTCHAS.md`.
 
 ## 2. Keep tool output small
 
@@ -70,6 +96,10 @@ Thinking-high, xhigh and GPT-high models were over half of the spend. Default to
 reasoning model; switch to high or xhigh only for hard design or debugging, and back afterwards.
 Use a smaller model for mechanical edits, renames and file moves.
 
+Choose the model when you start the chat. Caches are separate per model, so the first message on
+another model writes the whole context again (Claude Code docs, and a colleague's Claude Code test,
+Nov 2026, n=3; not tested in Cursor). Switch inside a long chat only when the current model is stuck.
+
 Check: "Cost by model" shifts towards medium and small models without the task count dropping.
 
 ## 6. Fewer parallel agents on the same thing
@@ -82,7 +112,7 @@ don't open a second agent to "also look at" what the first is doing.
 Install `templates/usage-coach.mdc` as an always-applied rule in `~/.cursor/rules/`, and paste the
 same text into `~/.claude/CLAUDE.md` for Claude Code (use `/clear` and `/model` there). The agent
 then opens its reply with one "Usage tip:" line when it is time for a new chat or a different
-model. The rule is about 1.5 KB, so it costs little on every call; keep it that short.
+model. The rule is about 2 KB, so it costs little on every call; keep it that short.
 
 ## What not to cut
 

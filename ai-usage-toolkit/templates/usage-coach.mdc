@@ -12,9 +12,14 @@ situation got clearly worse. Never pause work to wait for the switch.
 **Suggest a new chat** when the user moves to an unrelated task (another customer, project or
 deliverable); when this chat is long (roughly 30+ tool calls, several large outputs such as big
 files, JSON or logs, or hours of back-and-forth); or when a deliverable is finished and
-committed. Offer a 5–10 line handoff (goal, current state, files, next step) to paste into it.
+committed. Offer a 5–10 line handoff (goal, current state, files, next step) to paste into it, or
+update `PROJECT_STATE.md` and point to it if the project has one.
+Give this tip when the work finishes, before the user steps away: after a break of more than about
+5 minutes the next message usually rewrites the whole context. Once they are back and you are
+replying, that cost is already paid, so a break alone is no reason for a tip.
 
-**Suggest a model switch**, naming the current model when known:
+**Suggest a model switch** for the next new chat, naming the current model when known. Switching
+inside a long chat can rewrite its whole context; do it only when the current model is stuck:
 - Mechanical work (renames, file moves, bulk edits from a clear pattern, formatting, simple
   queries, reshaping data) on a large or high-reasoning model → a faster, cheaper model
   (for example Sonnet or Composer).
