@@ -3,7 +3,7 @@
 Building and editing Tableau Next visualizations and dashboards on Data 360 semantic models, headlessly, through
 the native Tableau Next REST API: which API and version to use, the GET-strip-PATCH edit loop, the required
 visualization style fields, KPI cards as native metric widgets, blank-dashboard debugging, and the design
-patterns that kept executive KPIs honest. Learned on live builds between June and October 2026.
+patterns that kept executive KPIs honest. Learned on live builds between June and December 2026.
 
 The semantic model underneath (fields, joins, calculated measures, metrics, AI-readiness) is covered by
 `../data360-semantic-layer-toolkit/`. Agent business rules ("semantic enrichments") are a different feature,
@@ -18,6 +18,7 @@ covered by `../data360-semantic-enrichments-toolkit/`.
 | `runbook/dashboards-rest.md` | REST vs Metadata API, versions, calling patterns, GET-strip-PATCH, empty-create then attach, widget types, DELETE via curl, blank-dashboard diagnosis |
 | `runbook/visualizations.md` | Body skeleton, field rules, required style keys, chart recipes (bar, multi-series line, heatmap), percentages, KPI cards as metric widgets |
 | `runbook/design-patterns.md` | Narrative, chart choice, KPI triples, honest KPIs (confounds, era scoping, vanity denominators, outliers), filters across models, publish checklist |
+| `runbook/email-dashboards.md` | Email campaign dashboards: tab structure, rate definitions, open rate and bot traps, funnel, survey answers (Dec 2026) |
 | `runbook/data-apps.md` | Tableau Next Data Apps (Dec 2026): server-side React/TS drafts via MCP, six query kinds, workspace publish to `/tableau/dataApp/<name>`, permissions, viewer `API Enabled` and CSP gotchas |
 | `scripts/screenshot_dashboard.py` | Headless screenshots of dashboard pages, with scroll steps, for the design review (`runbook/design-patterns.md` section 8) |
 | `scripts/tn_inventory.py` | Export a workspace's or dashboard's bodies and print a one-line-per-widget layout summary; `--scan-filters` lists the filter, sort and fit shapes used across an org's charts |

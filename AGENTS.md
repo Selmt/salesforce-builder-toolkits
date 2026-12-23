@@ -44,7 +44,7 @@ older skills or notes.
 
 | When the task involves | Read |
 |---|---|
-| Tableau Next visualizations, dashboards and Data Apps | `tableau-next-toolkit/` (Data Apps: `runbook/data-apps.md`; model: `data360-semantic-layer-toolkit/`) |
+| Tableau Next visualizations, dashboards and Data Apps | `tableau-next-toolkit/` (email campaign dashboards: `runbook/email-dashboards.md`; Data Apps: `runbook/data-apps.md`; model: `data360-semantic-layer-toolkit/`) |
 | Marketing Cloud Next: end-to-end campaign flow in Coworker (skills, agent routing, `runbook/11`), segments, activations, data graph personalisation, forms, landing pages, test sends, reusable content blocks / Controlled Editing, B2B Analytics for Marketers prerequisites (Sales/Events data kit, required DMO fields) | `mc-next-toolkit/` |
 | Salesforce Personalization: website (Website connector, sitemap, Web SDK), pop-up campaigns by API, and the product map (recommenders, item data graphs, engagement signals, experiments, calculated affinity, mobile / agent / email / batch / server-side channels) | `salesforce-personalization-toolkit/` |
 

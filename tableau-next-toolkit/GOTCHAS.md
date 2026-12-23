@@ -1,6 +1,6 @@
 # Gotchas
 
-Every Tableau Next failure met so far, with the cause and the fix. Builds ran between June and October 2026.
+Every Tableau Next failure met so far, with the cause and the fix. Builds ran between June and December 2026.
 Semantic-model errors (relationships, formulas, metrics, locks) are in
 `../data360-semantic-layer-toolkit/GOTCHAS.md`.
 
@@ -146,9 +146,46 @@ Learned on a live five-dashboard rebuild through the hosted Tableau Next MCP ser
 | External script or link blocked inside a Data App | Data Apps run custom code under strict CSP / Allowed Origins. | Whitelist required external domains in the org's Allowed Origins settings; use only packages from `list_data_app_packages`. |
 | Publish fails with `BUILD_FAILED` on description or inline component | Description mentions UI/framework ("a React app") or a component is declared inside a `src/pages/` file. | Write a plain business description of the app's purpose and move custom components to `src/components/`. |
 
+## Three-tab dashboard with shared filters (Dec 2026)
+
+Found 23 Dec 2026 in a sandbox, building an email dashboard (three tabs, four filters) with `v68.0?minorVersion=10`.
+Every filter was selected in the browser on every tab, and one date filter was compared with SQL.
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Does a date filter reach metric cards when the date is not in `additionalDimensions`? | Yes, if it is the metric's own `timeDimensionReference` | Filter on the metrics' time dimension. With no selection the cards showed all time, equal to the charts. Other filter fields were listed in `additionalDimensions` |
+| `Unrecognized field "fontColor"` on a button | The colour is not a direct button parameter | `parameters.widgetStyle: {backgroundColor, borderColor, borderEdges: ["bottom"], borderRadius: 0, borderWidth, fontColor, textStyle: ["bold"]}`. Give each page its own set of tab buttons, so the active one can differ; share the filter widgets |
+| Filter shows only side borders, or its label ends in "..." | The tile is too low or too narrow | At `rowHeight` 10 and spacing 2: filter 4 rows, separate 13 px label text widget 6 of 96 columns ("Campaign", "Send date"), `isLabelHidden: true` |
+| `Unrecognized field "axis"` on a `layout: "Table"` body | Tables take a smaller style than Vizql charts | Remove `style.axis`, `referenceLines`, `showDataPlaceholder` and `marks.*.isStackingAxisCentered`; add `style.grandTotals` and the fonts `grandTotalLabel` / `grandTotalValues`. Measures are `Discrete`, with the number format in both `encodings.fields` and `headers.fields` |
+| Table needs "first send" without one row per date | A date dimension splits the rows | Date field with `role: "Measure"`, `function: "Min"`, `displayCategory: "Discrete"` and its `objectName` |
+| Table sort | | `sortOrders.rows: [{"byField": "F5", "order": "Descending"}]` |
+| Weekly bars: labels "Week 46, 2026" rotate, and `dateTemplate` ("d MMM") is stored but not rendered, on a header or on an axis | The week format is fixed | Continuous `DateTruncWeek` on a date axis with a fixed bar width (26 px for 17 weeks in a half-width tile): labels thin out and weeks without data show as gaps. For real dates use a calculated label |
+| Long category names are cut in horizontal bars, so names that differ only at the end look the same | The label column is about 230 px whatever the tile width; `marks.headers.size` is stored but ignored. An 11 px font gains a few characters | Calculated dimension with a short name, or a table with the full names next to the chart |
+| Live number next to a text label is centred or cut off | A Text mark is centred | One-cell Table (`fit: "Standard"`, header hidden) behind a text widget, starting one row above the text |
+| Only one funnel bar should differ in colour | | `MeasureNames` on Color with `customColors` listed by field key, API name and label. A 0 bar shows no value label: say "No bar means 0" |
+
+## Reported by others, not tested by us (Dec 2026)
+
+Collected 23 Dec 2026 from Slack and the [release page](https://www.tableau.com/products/new-features). The sources describe the UI; none of it is
+confirmed for REST `v68.0`. Test before relying on it.
+
+| Topic | Report | Until tested |
+|---|---|---|
+| Metric cards and filters | Since the December 2026 release, cards follow every dashboard filter, also on fields missing from the metric; unwanted filters are excluded per card (product team, 2026-12-19) | Keep filter fields in `additionalDimensions` |
+| Date filter "All" | Sends nothing to cards, which use the metric's own default period while charts show all time (product team, 2026-12-08). Our cards had no default period and matched the charts | Compare a card with a chart while the filter is on "All" |
+| Update Filter action | Runs on a user's click, not on first load (product team, 2026-12-09) | Don't use it to set a default |
+| Excluding a filter per widget | Works from "Receive Dashboard Filters" in the UI (product team, 2026-11-16); our REST attempt in November did not | Set it in the UI, GET the body, copy the shape |
+| Native chart titles | Generally available; `style.title.isVisible` plus the switch on the dashboard (documentation team, 2026-11-03). The title disappears when a filter leaves the chart empty | Text headings, always on charts that can go empty |
+| Page navigation | A native navigation widget highlights the current page (product team, 2026-10-23) | Tab buttons per page |
+| Moving a dashboard to an older release | `metricCardVersion` was rejected going from release 264 to 262; removing it fixed it (support, 2026-09-30) | Strip the field when the target is older |
+| Diverging table colours | They rescale to the filtered rows, so a poor value can turn green (product team, Aug 2026) | Colour by a calculated band |
+| Limits | 2 minutes per query, 100 concurrent queries per org, 5,000 rows, 30-minute cache (support, 2026-10-28) | Few queries per page; split into tabs |
+| Emailing a dashboard on a schedule | Not supported (product team, 2026-11-13) | Email a CRM report on a summary object |
+
 ## Conflicting guidance
 
 | Topic | Current | Superseded | Source |
 |---|---|---|---|
 | Sharing by script | REST `GET`/`POST /tableau/records/{assetId}/shares` worked for workspaces and semantic models in a production org (9 Nov 2026). | "No REST API for Tableau Next sharing in the org tested; share dialog in the UI, scripted with Playwright" (Nov 2026, another production org). | Live calls, 2026-11-09; the hosted Tableau Next MCP server also has `add_asset_share` / `list_asset_shares`. If the endpoint 404s in an org, fall back to the UI. |
+| Default value on a date filter of a multi-page dashboard | Possible when every widget on every page can reach the date field: a 12-page dashboard runs with `LastNDays 30` (export of 9 Nov 2026, reviewed 23 Dec 2026). | "Don't give filters defaults on multi-page dashboards" (Nov 2026). Still right when any page has a widget without a path to that date: it then fails. | Local dashboard export; the November failure was on unrelated maps. |
 | Fix for `DOWNGRADE_VERSION_ERROR` | Use the version the visualization was saved at, or newer: `v68.0` as of October 2026 (Oct 2026). | "Use `v67.0?minorVersion=10` (at least `v66.0`)", with `v65.0` named as the cause. In October 2026 `v67.0` itself returned the error. | |

@@ -210,6 +210,30 @@ installed with the app; read 2026-11-12). Use this frame for marketing and email
 8. Legends and stacks follow the reading order where the API allows it (manual sort is not supported, see
    `GOTCHAS.md`).
 
+## 9. Outside review: what published guidance adds (Dec 2026)
+
+Web research of 23 Dec 2026. Email rates, funnels and survey answers have their own file: `email-dashboards.md`.
+
+- **Context on a card: one comparison, two at most**, for example the count behind a rate ([Stephen Few](https://perceptualedge.com/articles/Whitepapers/Rich_Data_Poor_Data.pdf)).
+- **Few views per tab.** Tableau's advice for classic dashboards is two or three
+  ([Tableau Help](https://help.tableau.com/current/pro/desktop/en-us/dashboards_best_practices.htm)). Fewer queries per page
+  also load faster ([Salesforce Help](https://help.salesforce.com/s/articleView?id=analytics.tua_create_dashboard_add_page.htm&type=5)).
+- **Titles.** A finding as headline suits a fixed page. On a filtered dashboard it turns false, so use a neutral title and
+  put measure, unit and scope in the second line.
+- **Contrast.** Bars need 3:1 against their background and normal text 4.5:1
+  ([WCAG 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast)). Blue `#0176D3` has 4.6:1 on white. Orange
+  `#DD7A01` has about 3.1:1 on white and 2.8:1 on `#F3F3F3`: use it for bars on white, never for text.
+- **Colour is never the only signal** ([WCAG 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)): name the
+  group in the label too.
+- **Screen readers.** Charts are not reliably read out (viewer conformance report for v25.2, January 2026). Offer a table
+  with the same numbers.
+- **Unfinished period.** The current week or month looks like a drop: leave it out or say so.
+- **Small groups.** Below a base of 30, show counts instead of percentages (the US health statistics standard suppresses
+  them, [NCHS 2017](https://www.govinfo.gov/content/pkg/GOVPUB-HE20_6200-PURL-gpo92249/pdf/GOVPUB-HE20_6200-PURL-gpo92249.pdf)). In our
+  build one delivered email made a campaign "100 %" and first in the ranking as soon as a week was selected.
+- **Filters.** Two to four for managers; keep the selection visible and offer a reset.
+- **Not found:** an official Tableau Next style guide, or a recommended number of charts per page.
+
 ## Conflicting guidance
 
 | Topic | Recommended | Other guidance | When the other side applies |
@@ -218,4 +242,6 @@ installed with the app; read 2026-11-12). Use this frame for marketing and email
 | Generator defaults vs a designed frame | Start from the org's best dashboard (section 8) and finish every body with `house_style()`. | `gen_viz.dashboard_multi()` defaults (48 columns, 1200 px, white page, default blue marks) are a minimal working body. | Only for a throwaway test dashboard. |
 | Two dimensions + one measure | Stacked bar for composition (row totals and mix); heatmap for a hotspot matrix (finding weak or strong cells). | The vendor skill prefers a stacked bar in general (it dominates in 25 analysed production packages) and lists the heatmap as the alternative. | When the question is not clearly about hotspots, default to the stacked bar. |
 | Fixed slot layouts | Compose the grid from the page's content (section 7): side cards for one or two KPIs, headings above charts. | The vendor skill's `f_layout` / `z_layout` / `performance_overview` patterns need exact counts of filters, metrics and charts. | When the page's content matches a pattern's slots exactly, the generator is faster. |
+| Headings on charts | Text widgets above the chart (section 7), proven in our builds. | Native chart titles are generally available and are meant to replace them ([release page](https://www.tableau.com/products/new-features), Dec 2026). | After a test through REST; not on charts that a filter can empty, because the title then disappears (`GOTCHAS.md`, "Reported by others"). |
+| Filters across semantic models | One model per dashboard (section 5). | The Summer '26 highlights list multi-model filtering (title seen only, conditions not read). | After a test in the org. |
 | Number of filters per layout | Choose filters for the questions asked (typically 3 to 5). | The vendor's scripted layouts require exact counts (6 filters for F- and Z-layouts, 3 for performance overview). | Only when generating through those layout scripts. |

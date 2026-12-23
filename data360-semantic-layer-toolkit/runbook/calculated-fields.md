@@ -99,6 +99,7 @@ A calculated field can reference another calculated field, so build small reusab
 | `DATEPART`, `DATEADD`, `DATETRUNC`, `TODAY()`, `NOW()` | listed as supported (vendor skill, other references) | wrap `DATEPART` in `STR()` for a text dimension; validate before relying on it |
 | Date literal `#2025-01-01#` | accepted | |
 | `{ FIXED [T].[Key] : MAX([U].[X]) }` | accepted | see "FIXED LOD scope" |
+| `SUM({ INCLUDE [T].[Key] : MAX([T].[Value]) })` | accepted and correct, also under dashboard filters (sandbox, 2026-12-23) | Adds a value that is repeated on every row once per key. The earlier pattern `SUM(IF [T].[Row] = { FIXED [T].[Key] : MIN([T].[Row]) } THEN ...)` can return 0 when a filter removes that one row |
 | `FLOAT()`, `LEN()` | accepted (live) | |
 | `STR()`, `UPPER()`, `LEFT()`, `ROUND()`, `ABS()` | listed as supported by the vendor skill | |
 | `STR([T].[Year])` on a **Number** field | accepted, returns `'2026.000000000000000000'` (production, 2026-11-08); a dashboard filter on `'2026'` then matches nothing ("No results to show") | `STR(INT([T].[Year]))` returns `'2026'`. `STR(YEAR([T].[Date]))` is already clean |
@@ -213,7 +214,7 @@ against SQL filtered to the scope its label claims.
 | Topic | Recommended | Other guidance | When the other side applies |
 |---|---|---|---|
 | Nulls and distinct counts | `ISNULL()` (plus `= ''` for text) and `COUNTD()`. Never SQL `IS NULL` or `COUNT(DISTINCT ...)`. Used live in August and October 2026 and in the same service model after July 2026, where hub counts were later switched from `COUNT` to `COUNTD`. | July 2026 notes said to rewrite `IS NULL` as `= ''` and `COUNT(DISTINCT x)` as plain `COUNT(x)`. | `= ''` alone is right only for text fields where blanks are stored as empty strings. Plain `COUNT` equals a distinct count only on a primary key with no fan-out. |
-| Update method | GET, change, `PUT` the complete body (the method confirmed for metrics, base fields, data objects and relationships). | One reference says `PATCH` (partial) for calculated measures and `PUT` for calculated dimensions. | If `PUT` is refused on a calculated measure in your org, try `PATCH` with the full body; never send a partial body without re-reading the result. |
+| Update method | GET, change, `PUT` the complete body (the method confirmed for metrics, base fields, data objects and relationships). | One reference says `PATCH` (partial) for calculated measures and `PUT` for calculated dimensions. | `PUT` with the full body worked on calculated measures (sandbox, 2026-12-23). If it is refused in your org, try `PATCH` with the full body; never send a partial body without re-reading the result. |
 | Endpoint names | `.../calculated-measurements` and `.../calculated-dimensions` (live reads and writes, July to October 2026). | One reference table lists `/calc-measures` and `/calc-dimensions`. | Not observed working; those look like MCP tool names, not REST paths. |
 | Decimal key | `decimalPlace` (singular, as returned by GET and accepted on POST). | One reference uses `decimalPlaces` on base measures. | `decimalPlaces` is the key inside visualization `numberFormatInfo`, not in the semantic layer. |
 | Expression key | `expression` (REST). | One self-hosted MCP payload used `formulaExpression`. | Only through that MCP tool; check its `payload_examples`. |
