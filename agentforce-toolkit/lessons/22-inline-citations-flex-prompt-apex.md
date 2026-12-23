@@ -187,7 +187,24 @@ from the answer rejects every claim whose own footnote mark is `**`, and the use
 Accept the quote if it matches either as written or with `**` removed on both sides, and add a test with a `**` footnote.
 A vector-only retriever also does not find a claim by its ID; use hybrid search if people ask by ID.
 
+### 7. One kind of citation, and why a marker lands inside a word (own run, 2026-12-23)
+
+- **Choose platform citations or instruction-based citations, not both.** [Salesforce Help](https://help.salesforce.com/s/articleView?id=ai.generative_ai_trust_citations.htm&type=5)
+  presents them as two ways. A typed "Sources" list from Apex or the prompt, plus `GenAiCitationInput`, gives two lists. Return
+  the plain answer and tell the agent to name the document in a sentence, without links, URLs or a source list.
+- **Don't pass raw file addresses in `contents`.** The agent copied a storage URL from a `DocumentUrl__c` field into its answer,
+  in place of the viewer link the action had returned. Leave such fields out when a viewer link exists.
+- **`inlineMetadata.location` is set before the message is post-processed.** Every `&gt;` or `&amp;` in front of the marker puts
+  it 3 or 4 characters early; stripped bold, list numbers or line-end spaces put it too late. Tell the agent to write
+  plain text and to avoid `>` and `&` outside quoted wording. Result: 11 of 12 markers exact; the other followed an `&`.
+- **`sf agent preview` strips list numbers, Grid does not.** Judge marker positions in Grid or on the real page.
+- **A source is sometimes missing** for a question that normally has one (1 of 7 runs). Repeat the question before looking
+  for a setup error.
+
 ## Conflicting guidance
+
+- **2026-12-23:** the example in step 2 passes every content field and prefers `DocumentUrl__c` as the link. That suits public web
+  pages. For files with a Salesforce viewer link, follow sections 5 and 7 instead.
 
 | Approach | Use when | Limitation |
 |---|---|---|
