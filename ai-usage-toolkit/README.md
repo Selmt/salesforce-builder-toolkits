@@ -17,6 +17,8 @@ Built November 2026 from one Solution Engineer's full Cursor usage export (March
 | `scripts/skill_usage.py` | Which Claude Code plugins, plugin MCP servers and personal skills were used in the last N days. |
 | `templates/usage_config.example.json` | Project-folder → client mapping and optional deal values. |
 | `templates/usage-coach.mdc` | Always-applied rule: the agent tells you when to start a new chat or switch model. |
+| `templates/PROJECT_STATE.md` | One-page project state, so a fresh chat can continue without the old one. |
+| `templates/project-AGENTS.md` | Short project instructions that make the agent read and update that state. |
 
 ## Quick start
 

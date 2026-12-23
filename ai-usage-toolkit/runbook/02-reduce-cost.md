@@ -12,8 +12,15 @@ tokens (May) to 2M (November) because chats ran long and kept every tool result.
 - Start a new chat when the task changes (a new customer, a new deliverable, "now do X instead").
 - When a chat has done a lot, ask for a short handoff ("summarise state, files, next steps in
   10 lines"), open a new chat and paste it.
-- Keep long-running projects' state in files (`NOTES.md`, runbooks) so a fresh chat can read
-  only what it needs.
+- Keep a long-running project's state in one short file so a fresh chat doesn't need the old one
+  (2026-12-23, new practice, saving not measured yet):
+  - Copy `templates/PROJECT_STATE.md` to the project root and fill it in: goal, orgs, status,
+    decisions, next steps, constraints, links.
+  - Copy `templates/project-AGENTS.md` to the root as `AGENTS.md`, or merge it into the existing
+    one. It tells the agent to read the state first and keep it current.
+  - Keep the state to one page and replace old lines. Everything read at the start of a chat is
+    re-read on every later call, so a growing log would bring the cost back.
+  - Reusable lessons go in a toolkit; project facts stay in the project's private repo.
 
 Check: median context per request and the ">2M re-read" share fall.
 
