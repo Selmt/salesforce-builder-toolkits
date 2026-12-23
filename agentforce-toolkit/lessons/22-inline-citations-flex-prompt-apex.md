@@ -165,6 +165,21 @@ actions:
 - **Null links are skipped:** if a source's resolved `link` is `null` (for example structured rows with no URL column), the reasoner omits a citation chip for that source even when `label` is populated.
 - **Verify in preview:** run `sf agent preview send --authoring-bundle <Agent> --use-live-actions --json` and check that `result.messages[0].citedReferences` contains entries with `type: "link"`, `value`, `label` and `inlineMetadata`.
 
+### 5. Cite only what was used, and open the passage (own run, 2026-12-23)
+
+- **`sourceReferences` is everything retrieved; `citedReferences` is what the answer used** (13 against 3 in one test).
+  Passing on all `sourceReferences` lists unused documents and can put the wrong link next to an answer. Keep the sources
+  whose `sourceObjectApiName` + `sourceObjectRecordId` appear in `citedReferences`; if a cited link has
+  `c__chunkRecordIds`, match the link too. Fall back to all sources when nothing is cited. Run claim or wording checks
+  on the full list.
+- **Links must be absolute `https://`.** Relative `/lightning/...` links are dropped from native citations. Replace
+  `&amp;` with `&` in viewer links.
+- **Passage links from a Custom SQL retriever:** select the chunk's `RecordId__c` (for example `AS "ChunkRecordId"`) and
+  set `chunkObjectApiName` (chunk DMO) and `chunkRecordIdColumnName` in `queryCitationDefinition`. Viewer links then
+  carry `c__chunkObjectApiName` and `c__chunkRecordIds`. Without them the link opens the document only.
+- **Retest after a minute.** A question asked seconds after activating the new retriever version still returned links
+  without the passage; the same question shortly after had them.
+
 ## Conflicting guidance
 
 | Approach | Use when | Limitation |

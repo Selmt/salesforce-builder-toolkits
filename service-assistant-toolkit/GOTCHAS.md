@@ -77,6 +77,11 @@ Findings older than ~3 months should be re-checked against current Salesforce He
      subagent to preserve those Markdown links verbatim.
   3. For custom action outputs rendered in Dynamic Plans, configure the output field as **Rich Text**
      in the Lightning type definition so links render as clickable anchors.
+- **Update (own run in a sandbox, live agent preview, 2026-12-23):** a relative `/lightning/...` link was dropped from the
+  native citations and shown as plain text. The same viewer link as a full `https://<my-domain>/lightning/cmp/...?c__contentId=...`
+  URL came back clickable and was **not** redacted. So make links absolute (`URL.getOrgDomainUrl()`), and the harmonized
+  viewer link can come before the original file link. This replaces "relative" and "query-free first" in Fix 1 for
+  the org's own domain; keep Fix 1 for external hosts. Case-page rendering not checked separately.
 
 ### 7. Testing Center, Agent Analytics, Observability, and Session Tracing are unsupported (Dec 2026)
 - **Symptom:** Service Assistant does not appear in Testing Center, Agent Analytics, or standard
