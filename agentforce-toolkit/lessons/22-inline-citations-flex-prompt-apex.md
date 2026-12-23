@@ -198,6 +198,10 @@ A vector-only retriever also does not find a claim by its ID; use hybrid search 
   it 3 or 4 characters early; stripped bold, list numbers or line-end spaces put it too late. Tell the agent to write
   plain text and to avoid `>` and `&` outside quoted wording. Result: 11 of 12 markers exact; the other followed an `&`.
 - **`sf agent preview` strips list numbers, Grid does not.** Judge marker positions in Grid or on the real page.
+- **The Service Assistant Case panel can be far off** although Grid is exact: 283, 283 and 593 characters late in three stored
+  answers, once past the end of the text. Compare `location` with the end of `claim` in `RecActorActionFeed.Content`. Cause not known.
+- **State the source type by rule, not by judgement.** The agent called PDF user guides "internal knowledge" although the action had
+  labelled them correctly. Telling it that any PDF or text file is a product document fixed it.
 - **A source is sometimes missing** for a question that normally has one (1 of 7 runs). Repeat the question before looking
   for a setup error.
 
