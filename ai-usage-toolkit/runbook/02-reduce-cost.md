@@ -50,6 +50,31 @@ $1.80 each. With smaller contexts (from 17 Nov) a rewrite was about $0.50, from 
 
 These are estimates; see "Finding cache rewrites" in `GOTCHAS.md`.
 
+### Context window: 300k by default, 1M by exception
+
+Added 2026-12-23. Capping the window at 300k was the biggest single lever in one user's data: an
+estimated 48% less re-reading with the same long chats (modelled on 5 Oct to 15 Nov 2026). After the
+switch, about two thirds of 145 new chats never reached a limit that made Cursor summarise.
+
+Test: **would the task fail if the agent read the material in parts and kept notes?** If not, stay
+on 300k. Rules, tools and MCP servers took about 70k of the window in this setup, so 300k leaves
+roughly 200k for the work.
+
+| Use 1M for | Stay on 300k for | Because |
+|---|---|---|
+| Audit or refactor where many files must be checked against each other | Multi-day builds | A new chat per deliverable plus `PROJECT_STATE.md` carries the state |
+| Several long documents where exact wording matters across all of them | Comparing orgs, metadata or large exports | A script can compare them and return only the differences |
+| A bug that needs code, logs and traces together, after 300k lost details to summarising | Log, chat or documentation research | A subagent returns only the summary |
+
+When you do use 1M:
+
+1. Start a new chat for that one task and go back to 300k afterwards.
+2. Finish in one sitting. At Opus 5.5 medium rates, rewriting 900k tokens after a break costs about
+   $4, against about $1.20 for 270k.
+3. Save the findings to a file before you stop.
+
+The usage coach rule carries the short version, so it applies in every project.
+
 ## 2. Keep tool output small
 
 Whatever a tool returns stays in the context and is re-read on every later call (and is first
@@ -112,7 +137,7 @@ don't open a second agent to "also look at" what the first is doing.
 Install `templates/usage-coach.mdc` as an always-applied rule in `~/.cursor/rules/`, and paste the
 same text into `~/.claude/CLAUDE.md` for Claude Code (use `/clear` and `/model` there). The agent
 then opens its reply with one "Usage tip:" line when it is time for a new chat or a different
-model. The rule is about 2 KB, so it costs little on every call; keep it that short.
+model. The rule is about 2.5 KB, so it costs little on every call; keep it that short.
 
 ## What not to cut
 

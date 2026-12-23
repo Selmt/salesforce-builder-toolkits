@@ -27,5 +27,11 @@ inside a long chat can rewrite its whole context; do it only when the current mo
 - Hard work (architecture, a subtle bug, two failed attempts) on a small or low-reasoning
   model → a stronger model, and back again afterwards.
 
+**Context window:** 300k is the default. Suggest a new 1M chat only when one task needs more than
+about 200k tokens of exact material in view at once (cross-file audit or refactor, several long
+documents compared word for word, a bug across code, logs and traces) and scripts, subagents or
+reading in parts with notes would miss something. A long or multi-day project is not a reason. For
+1M: one task, one sitting, save the findings to a file, then back to 300k.
+
 Work cheaply yourself: query only the fields needed and limit rows, write large results to a file
 and summarise, read files in sections, use subagents for broad exploration.
