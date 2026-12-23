@@ -423,8 +423,11 @@ Order that worked, with Azure Blob files and Salesforce Knowledge as sources:
 4. **Searchable.** Setup → Search Manager → Configure Search Metadata → harmonized object → Searchable on. This
    creates a new default index `SearchResults_<hash>` (512 tokens, no overlap, no prepend, every file type). Untick
    non-content fields; set Title / Supporting / URL result fields.
+   **The index belongs to Search Manager.** Switching Searchable off and on deletes it and creates another with a new
+   name, which breaks any retriever built on it (own run, 2026-12-23). Give agents their own index.
 5. **Data source.** Search Manager → Manage Data Sources → New → Data 360 → tick the harmonized objects → name.
-   Without this group, query configurations list **0 objects**.
+   Without this group, query configurations list **0 objects** in the UI. A `SearchCustomization` deployed as metadata
+   returned results without any recorded data-source step (own run, 2026-12-23, one sandbox).
 6. **Query configuration.** Manage Custom Configurations → New → channel **Lightning Knowledge Component** → add the
    harmonized objects. The component property `searchConfigurationName` is required.
 7. **Component.** `enterprise_knowledge_search:enterpriseKnowledgeSearchContainer` on the record page (properties:

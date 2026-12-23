@@ -114,7 +114,7 @@ Findings older than ~3 months should be re-checked against current Salesforce He
 - **Cause:** Service Assistant persists the open chat/plan session per Case record and pins that
   session to the `BotVersion` that originally started it.
 - **Fix:** Always test a newly activated `ServicePlanner` version on a **fresh Case** (or a Case
-  with no prior Service Assistant chat session), and delete or archive old sandbox test Cases that
+  with no prior Service Assistant chat session; check with the query in gotcha 13), and delete or archive old sandbox test Cases that
   are pinned to retired prototype versions to avoid confusion during UAT. Note: Apex-only changes
   behind an existing action take effect immediately without a new Case.
 
@@ -139,3 +139,33 @@ Findings older than ~3 months should be re-checked against current Salesforce He
   Catch-Up & Insights**) in Setup → Service Assistant when test or production Cases do not populate
   those fields, or inspect/customize `Summarize Case Engagement` and `Summarize Related Account` in
   Prompt Builder.
+
+### 13. Which agent handled a Case, and why there is no plan: `GenOpPlanRequest` (23 Dec 2026)
+- **Symptom:** After choosing another agent in Setup → Service Assistant you cannot tell whether the switch took
+  effect. The choice did not appear in the Setup Audit Trail and was not found in org metadata.
+- **Fix:** Every plan attempt writes a `GenOpPlanRequest` record; a successful one also writes a `GenOpPlan`:
+  `SELECT Name, ParentId, Status, Reason, ErrorCode, ErrorMessage, RequestSource, AgentId, CreatedDate FROM GenOpPlanRequest ORDER BY CreatedDate DESC LIMIT 10`
+  - `AgentId` is the `BotDefinition` Id, so it names the agent that ran. `ParentId` is the Case or Voice Call.
+  - Seen on failures: `TopicNotFound` ("No matching topic found within LLM Response") and `InsufficientData`.
+  - `RequestSource` is `CASE` or `VOICE_CALL`.
+- **Use it to pick a test Case:** an existing Case with no `GenOpPlanRequest` picked up the newly selected agent, so a
+  new Case is not required. On Case, the child relationships are `Plans` and `PlanGenerationRequests`.
+
+### 14. Activating an agent does not put it in front of reps (23 Dec 2026)
+- **Cause:** Several `ServicePlanner` agents can be active at once. The channel uses the one selected per tab in
+  Setup → Service Assistant.
+- **Fix:** Activate, select it on the **Case** (then **Voice**) tab, confirm with gotcha 13, and only then deactivate
+  the previous agent. For a pilot on a live page, set component visibility to
+  `{!$Permission.StandardPermission.ServicePlannerUser}` equals `true`; other users do not see the component.
+
+### 15. Creating the agent user fails on the customer's own automation (23 Dec 2026)
+- **Symptom:** Insert of the agent user is refused by a validation rule (for example a mandatory Federation ID) or by
+  a record-triggered flow that assigns human licences.
+- **Fix:** Look for an SSO-exempt field or a bypass permission in the validation rule first. A flow that cannot be
+  bypassed needs the owner's approval to pause; restore the same version straight away and check no other user was
+  created or changed meanwhile. Long term, have the flow skip agent licences.
+
+### 16. Service Assistant finds no documents after someone edits Search Manager (23 Dec 2026)
+- **Cause and fix:** the retriever used the index owned by Search Manager. See
+  `data360-contextengine-toolkit/GOTCHAS.md` → "Enterprise Knowledge and Search Manager", first row. After any Search
+  Manager change, run one document question through `sf agent preview ... --use-live-actions`.
