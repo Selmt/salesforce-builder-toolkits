@@ -37,6 +37,7 @@ The D360 DevOps project (not part of this repository) has working code rather th
 | `runbook/hybrid-route-and-data-kits.md` | Which surface owns what (Connect REST, data kits, Metadata API, `sf` CLI), when to use a kit and when not, the kit deploy procedure and its traps, removing kits |
 | `runbook/connect-api-catalog.md` | Generic migration catalog: which API, spec/docs/Postman, endpoint groups, `/ssot/metadata` inventory, full deployment order and edge derivation, categories, type vocabularies, CRM stream and transform bodies, data kit metadata types, installed product kits |
 | `runbook/dmo-mapping.md` | Custom DMO create/PATCH, DLO→DMO mapping create, reading maps, adding/deleting/re-pointing field pairs, category and type compatibility |
+| [Azure Blob CSV field checks](runbook/azure-file-schema.md) | Read-only file discovery, stream selection and lake-field comparison before changing a mapping |
 | `runbook/data-graphs.md` | Creating, copying and recreating a data graph with `POST /ssot/data-graphs`; consumers that block a delete |
 | `runbook/computed-key-streams.md` | Streams whose primary key is a formula: pre-create the landing object, then adopt it; changing a formula; kit-managed streams |
 | `runbook/partial-deploy.md` | Deploying a named handful of artifacts and nothing else; segment PATCH vs recreate; re-pointing a mapped field; journey flows |
