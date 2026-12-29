@@ -119,6 +119,28 @@ the ruleset once by id and poll.
 - Adding field pairs to the same DMO in parallel failed with `Error binding fields`; add them one after another.
 - A mapping delete may answer `UNKNOWN_EXCEPTION` and still remove the map; read the map back.
 
+## 9. Combined match keys as party identification rows (2026-12-29)
+
+Proven in a sandbox with about 1.2 M accounts from three CRMs: every group predicted offline came out of the run, plus one correct extra
+(the platform trims a hidden space that the query kept). The full run took about 14 minutes.
+
+Use it when plain criteria are refused as too weak (section 2) or when names, addresses and numbers need cleaning first.
+
+1. A DCSQL batch transform reads the source lake tables and writes one row per record and filled key, for example ERP number + postal code,
+   name + street + postal code, name + street + city, name + phone + postal code. Columns: unique Id (`<record id>_<source>_<key type>`), party id,
+   type, name, number. Write no row when any part of the key is empty.
+2. Map the output to `ssot__PartyIdentification__dlm`.
+3. One rule per key with a single criterion: `ssot__IdentificationNumber__c`, `Exact`, `partyIdentificationInfo` with `partyName` = `ssot__Name__c`
+   and `partyType` = `ssot__PartyIdentificationTypeId__c`. The platform accepts it as the only criterion of a rule.
+4. Predict before the billed run: rows that share a key belong together, chain them (union-find), and compare the groups after the run.
+
+- **Matching ignores case** (`caseSensitiveMatch: false`). 15-character Salesforce ids differ only by case, so unrelated records collide
+  (one org: about 300 k ids, 200 k distinct in lower case). Use the 18-character id.
+- Every party identification row needs its own Id; rows that share Id, data source and data source object are reduced to one.
+- Rerun the batch transform before each matching run; it does not follow the source by itself unless scheduled.
+- `lastJobCompleted` already changes when a run **starts**. Wait until `lastJobStatus` leaves `IN_PROGRESS`.
+- Changing match rules, or mapping a new table to a DMO the ruleset uses, makes the next run a full one.
+
 ## Conflicting guidance
 
 - **Quoted filter values.** A test (2026-10-14) shows
